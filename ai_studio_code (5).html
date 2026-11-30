@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027학년도 드림대학교 특기자 전형 입학 포털</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    }
+
+    body {
+      background-color: #eef2f7;
+      color: #222;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 30, 80, 0.1);
+      overflow: hidden;
+      border-top: 6px solid #002c6a;
+    }
+
+    .header {
+      position: relative;
+      background-color: #ffffff;
+      padding: 28px 25px 20px;
+      text-align: center;
+      border-bottom: 1px solid #e5e9f0;
+    }
+
+    .sound-toggle {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: #f1f4f9;
+      border: 1px solid #d5dde8;
+      border-radius: 20px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .sound-toggle:hover {
+      background: #e4eaf3;
+    }
+
+    .univ-badge {
+      display: inline-block;
+      background-color: #002c6a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .header h1 {
+      font-size: 21px;
+      color: #002c6a;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: #666;
+    }
+
+    /* 탭 네비게이션 */
+    .tabs {
+      display: flex;
+      background-color: #f8f9fc;
+      border-bottom: 1px solid #e5e9f0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 14px 8px;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 700;
+      color: #667085;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: #002c6a;
+      background: #fff;
+      border-bottom-color: #002c6a;
+    }
+
+    .content {
+      padding: 26px 25px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* 폼 스타일 */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .required-mark {
+      color: #d93025;
+      margin-left: 2px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 15px;
+      border: 1px solid #ccd4e0;
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #002c6a;
+    }
+
+    .form-group input[readonly] {
+      background-color: #f4f6fa;
+      color: #002c6a;
+      font-weight: 700;
+      cursor: default;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background-color: #002c6a;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover {
+      background-color: #001f4d;
+    }
+
+    .btn-primary:disabled {
+      background-color: #7c92b0;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      background-color: #eef2f7;
+      color: #333;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e0e6ef;
+    }
+
+    .error-msg {
+      color: #d93025;
+      font-size: 13px;
+      margin-top: 12px;
+      text-align: center;
+      display: none;
+      line-height: 1.5;
+    }
+
+    /* 수험표 화면 */
+    .ticket-box {
+      display: none;
+      text-align: center;
+    }
+
+    .ticket-card {
+      border: 2px solid #002c6a;
+      border-radius: 10px;
+      padding: 20px 18px;
+      background: #fdfefe;
+      margin-bottom: 16px;
+    }
+
+    .ticket-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #002c6a;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed #ccd4e0;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    .info-table th,
+    .info-table td {
+      padding: 10px 12px;
+      border: 1px solid #e5e9f0;
+    }
+
+    .info-table th {
+      background-color: #f8f9fc;
+      color: #555;
+      width: 35%;
+    }
+
+    /* 경쟁률 조회 화면 */
+    .rate-summary {
+      display: flex;
+      justify-content: space-between;
+      background: #f4f7fc;
+      border: 1px solid #dbe4f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .rate-summary-item {
+      flex: 1;
+    }
+
+    .rate-summary-item .label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    .rate-summary-item .val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #002c6a;
+    }
+
+    .rate-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .rate-table th,
+    .rate-table td {
+      padding: 11px 8px;
+      border-bottom: 1px solid #e5e9f0;
+      text-align: center;
+    }
+
+    .rate-table th {
+      background-color: #f8f9fc;
+      color: #444;
+      font-size: 13px;
+    }
+
+    .rate-table td:first-child {
+      text-align: left;
+      font-weight: 700;
+      color: #222;
+      padding-left: 10px;
+    }
+
+    .rate-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #eef2f7;
+      color: #002c6a;
+    }
+
+    .rate-badge.hot {
+      background: #fce8e6;
+      color: #c5221f;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #e8edf5;
+      border-radius: 3px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: #002c6a;
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .bar-fill.hot {
+      background: #d93025;
+    }
+
+    .rate-updated {
+      font-size: 12px;
+      color: #777;
+      text-align: right;
+      margin-bottom: 12px;
+    }
+
+    /* 수험번호 찾기 결과 카드 */
+    .found-list {
+      margin-top: 18px;
+      display: none;
+    }
+
+    .found-item {
+      border: 1px solid #cfd8e6;
+      border-left: 5px solid #002c6a;
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #f9fbff;
+      margin-bottom: 12px;
+    }
+
+    .found-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .found-exam-id {
+      font-size: 18px;
+      font-weight: 800;
+      color: #002c6a;
+    }
+
+    .btn-copy {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #002c6a;
+      background: #fff;
+      color: #002c6a;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover {
+      background: #002c6a;
+      color: #fff;
+    }
+
+    .found-meta {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.6;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #888;
+      text-align: center;
+      max-width: 560px;
+      line-height: 1.5;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; border: 1px solid #000; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <button type="button" id="sound-toggle" class="sound-toggle no-print">🔊 효과음 ON</button>
+      <div class="univ-badge">DREAM UNIVERSITY</div>
+      <h1>2027학년도 신입학 입학 포털</h1>
+      <p>드림대학교 입학처 · 특기자 전형</p>
+    </div>
+
+    <div class="tabs no-print">
+      <button type="button" class="tab-btn active" data-tab="apply">📝 원서 접수</button>
+      <button type="button" class="tab-btn" data-tab="rates">📊 경쟁률 조회</button>
+      <button type="button" class="tab-btn" data-tab="find">🔍 수험번호 찾기</button>
+    </div>
+
+    <div class="content">
+      <!-- ==================== 1. 원서 접수 탭 ==================== -->
+      <div id="tab-apply" class="tab-panel active">
+        <form id="apply-form">
+          <div class="form-group">
+            <label for="apply-name">지원자 성명 <span class="required-mark">*</span></label>
+            <input type="text" id="apply-name" name="name" placeholder="예: 홍길동" required />
+          </div>
+
+          <div class="form-group">
+            <label for="apply-birth">생년월일 (6자리) <span class="required-mark">*</span></label>
+            <input type="text" id="apply-birth" name="birthDate" placeholder="예: 080505" maxlength="6" inputmode="numeric" required />
+          </div>
+
+          <div class="form-group">
+            <label for="apply-phone">전화번호 <span class="required-mark">*</span></label>
+            <input type="tel" id="apply-phone" name="phone" placeholder="예: 010-1234-5678" maxlength="13" inputmode="tel" required />
+          </div>
+
+          <div class="form-group">
+            <label for="apply-type">지원 전형 <span class="required-mark">*</span></label>
+            <input type="text" id="apply-type" name="admissionType" value="특기자 전형" readonly />
+          </div>
+
+          <div class="form-group">
+            <label for="apply-position">모집단위 (포지션) <span class="required-mark">*</span></label>
+            <select id="apply-position" name="position" required>
+              <option value="" disabled selected>포지션을 선택하세요</option>
+              <option value="포인트가드">포인트가드</option>
+              <option value="슈팅가드">슈팅가드</option>
+              <option value="스몰포워드">스몰포워드</option>
+              <option value="파워 포워드">파워 포워드</option>
+              <option value="센터">센터</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="apply-motto">지원 각오 한마디 (선택)</label>
+            <input type="text" id="apply-motto" name="motto" placeholder="예: 코트 위에서 최선을 다하겠습니다!" />
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-primary">원서 접수 완료 및 수험표 발급</button>
+          <p id="form-error" class="error-msg"></p>
+        </form>
+
+        <!-- 발급된 수험표 -->
+        <div id="ticket-box" class="ticket-box">
+          <div class="ticket-card">
+            <div class="ticket-title">🎫 2027학년도 드림대학교 수험표</div>
+            <p style="font-size: 13px; color: #137333; font-weight: 700; margin-bottom: 10px;">
+              특기자 전형 원서 접수가 정상적으로 완료되었습니다!
+            </p>
+            <table class="info-table">
+              <tr>
+                <th>수험번호</th>
+                <td id="tkt-id" style="font-weight: 800; color: #002c6a; font-size: 16px;"></td>
+              </tr>
+              <tr>
+                <th>성명</th>
+                <td id="tkt-name"></td>
+              </tr>
+              <tr>
+                <th>생년월일</th>
+                <td id="tkt-birth"></td>
+              </tr>
+              <tr>
+                <th>전화번호</th>
+                <td id="tkt-phone"></td>
+              </tr>
+              <tr>
+                <th>지원 전형</th>
+                <td id="tkt-type"></td>
+              </tr>
+              <tr>
+                <th>모집단위</th>
+                <td id="tkt-position" style="font-weight: 700;"></td>
+              </tr>
+              <tr>
+                <th>접수 일시</th>
+                <td id="tkt-date" style="font-size: 12px; color: #555;"></td>
+              </tr>
+            </table>
+            <p style="font-size: 12px; color: #666;">※ 수험번호를 잊어버렸다면 [수험번호 찾기] 탭에서 다시 조회할 수 있습니다.</p>
+          </div>
+
+          <button type="button" id="print-btn" class="btn-primary no-print">수험표 인쇄 / PDF 저장</button>
+          <button type="button" id="new-apply-btn" class="btn-secondary no-print">새 원서 접수하기</button>
+        </div>
+      </div>
+
+      <!-- ==================== 2. 경쟁률 조회 탭 ==================== -->
+      <div id="tab-rates" class="tab-panel">
+        <div class="rate-summary">
+          <div class="rate-summary-item">
+            <div class="label">총 모집인원</div>
+            <div class="val" id="total-quota">-</div>
+          </div>
+          <div class="rate-summary-item">
+            <div class="label">총 지원인원</div>
+            <div class="val" id="total-applicants">-</div>
+          </div>
+          <div class="rate-summary-item">
+            <div class="label">전체 경쟁률</div>
+            <div class="val" id="total-rate">-</div>
+          </div>
+        </div>
+
+        <table class="rate-table">
+          <thead>
+            <tr>
+              <th>모집단위 (포지션)</th>
+              <th>모집</th>
+              <th>지원</th>
+              <th>경쟁률</th>
+            </tr>
+          </thead>
+          <tbody id="rate-tbody"></tbody>
+        </table>
+
+        <div class="rate-updated" id="rate-updated-at"></div>
+
+        <button type="button" id="refresh-rates-btn" class="btn-primary">🔄 실시간 경쟁률 새로고침</button>
+        <p id="rates-error" class="error-msg"></p>
+      </div>
+
+      <!-- ==================== 3. 수험번호 찾기 탭 ==================== -->
+      <div id="tab-find" class="tab-panel">
+        <form id="find-form">
+          <div class="form-group">
+            <label for="find-name">성명 <span class="required-mark">*</span></label>
+            <input type="text" id="find-name" placeholder="원서 접수 시 입력한 성명" required />
+          </div>
+          <div class="form-group">
+            <label for="find-birth">생년월일 (6자리) <span class="required-mark">*</span></label>
+            <input type="text" id="find-birth" placeholder="예: 080505" maxlength="6" inputmode="numeric" required />
+          </div>
+          <button type="submit" id="find-btn" class="btn-primary">수험번호 조회하기</button>
+          <p id="find-error" class="error-msg"></p>
+        </form>
+
+        <div id="found-list" class="found-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-note no-print">
+    ※ 본 사이트는 재미를 위해 제작된 가상의 페이지이며, 실제 대학 입학처와는 무관합니다.
+  </p>
+
+  <!-- Firebase Modular SDK (v13.4.0 CDN) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      query,
+      where,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // ==========================================
+    // 1. Firebase 설정 (반영 완료)
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD5MWXmm922YQqHdMOswEnpePpGdN0xkag",
+      authDomain: "dream-univ-portal.firebaseapp.com",
+      projectId: "dream-univ-portal",
+      storageBucket: "dream-univ-portal.firebasestorage.app",
+      messagingSenderId: "337171704927",
+      appId: "1:337171704927:web:f05d6406f04694c8773fea"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // 포지션별 모집 정원 설정
+    const POSITION_QUOTAS = {
+      "포인트가드": 2,
+      "슈팅가드": 2,
+      "스몰포워드": 2,
+      "파워 포워드": 2,
+      "센터": 2
+    };
+
+    // ==========================================
+    // 2. Firebase Firestore 연동 서비스
+    // ==========================================
+    const FirebaseService = {
+      // (1) 원서 접수: 트랜잭션으로 수험번호 채번 + 경쟁률 카운트 증가 + 지원자 저장
+      async submitApplication(payload) {
+        const statsRef = doc(db, "stats", "competition");
+        const newAppRef = doc(collection(db, "applications"));
+        const submittedAtText = new Date().toLocaleString("ko-KR");
+
+        const result = await runTransaction(db, async (transaction) => {
+          const statsSnap = await transaction.get(statsRef);
+
+          let lastSeq = 20270000;
+          let counts = {
+            "포인트가드": 0,
+            "슈팅가드": 0,
+            "스몰포워드": 0,
+            "파워 포워드": 0,
+            "센터": 0
+          };
+
+          if (statsSnap.exists()) {
+            const data = statsSnap.data();
+            lastSeq = data.lastSeq || 20270000;
+            counts = { ...counts, ...(data.counts || {}) };
+          }
+
+          const nextSeq = lastSeq + 1;
+          const examId = String(nextSeq);
+          counts[payload.position] = (counts[payload.position] || 0) + 1;
+
+          transaction.set(statsRef, {
+            lastSeq: nextSeq,
+            counts,
+            updatedAt: serverTimestamp()
+          });
+
+          transaction.set(newAppRef, {
+            examId,
+            name: payload.name,
+            birthDate: payload.birthDate,
+            phone: payload.phone,
+            admissionType: payload.admissionType,
+            position: payload.position,
+            motto: payload.motto,
+            submittedAtText,
+            createdAt: serverTimestamp()
+          });
+
+          return {
+            examId,
+            submittedAtText,
+            ...payload
+          };
+        });
+
+        return result;
+      },
+
+      // (2) 경쟁률 조회
+      async getCompetitionRates() {
+        const statsRef = doc(db, "stats", "competition");
+        const statsSnap = await getDoc(statsRef);
+
+        let counts = {};
+        let updatedAtText = "아직 접수된 내역이 없습니다.";
+
+        if (statsSnap.exists()) {
+          const data = statsSnap.data();
+          counts = data.counts || {};
+          if (data.updatedAt && typeof data.updatedAt.toDate === "function") {
+            updatedAtText = data.updatedAt.toDate().toLocaleString("ko-KR");
+          } else {
+            updatedAtText = new Date().toLocaleString("ko-KR");
+          }
+        }
+
+        const positions = Object.keys(POSITION_QUOTAS).map((pos) => ({
+          position: pos,
+          quota: POSITION_QUOTAS[pos],
+          applicants: counts[pos] || 0
+        }));
+
+        return { updatedAt: updatedAtText, positions };
+      },
+
+      // (3) 이름 + 생년월일로 수험번호 찾기
+      async findExamId({ name, birthDate }) {
+        const q = query(
+          collection(db, "applications"),
+          where("name", "==", name),
+          where("birthDate", "==", birthDate)
+        );
+
+        const querySnap = await getDocs(q);
+        const matches = querySnap.docs.map((d) => d.data());
+        matches.sort((a, b) => String(a.examId).localeCompare(String(b.examId)));
+        return matches;
+      }
+    };
+
+    // ==========================================
+    // 3. 효과음 엔진 (Web Audio API)
+    // ==========================================
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      },
+
+      tone(freq, type, startOffset, duration, vol = 0.15) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + startOffset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+
+      click() {
+        this.tone(750, "sine", 0, 0.06, 0.08);
+      },
+
+      error() {
+        this.tone(180, "sawtooth", 0, 0.12, 0.12);
+        this.tone(140, "sawtooth", 0.14, 0.18, 0.12);
+      },
+
+      stamp() {
+        this.tone(120, "triangle", 0, 0.12, 0.25);
+        this.tone(523.25, "sine", 0.1, 0.15, 0.15);
+        this.tone(783.99, "sine", 0.2, 0.35, 0.18);
+      },
+
+      found() {
+        this.tone(587.33, "sine", 0, 0.12, 0.14);
+        this.tone(880.0, "sine", 0.11, 0.25, 0.16);
+      }
+    };
+
+    document.getElementById("sound-toggle").addEventListener("click", function () {
+      SoundFX.enabled = !SoundFX.enabled;
+      this.textContent = SoundFX.enabled ? "🔊 효과음 ON" : "🔇 효과음 OFF";
+      if (SoundFX.enabled) SoundFX.click();
+    });
+
+    // ==========================================
+    // 4. 탭 전환 로직
+    // ==========================================
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    function switchTab(tabName) {
+      tabButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
+      tabPanels.forEach((panel) => panel.classList.toggle("active", panel.id === `tab-${tabName}`));
+      if (tabName === "rates") {
+        loadCompetitionRates();
+      }
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        SoundFX.click();
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    // ==========================================
+    // 5. 입력값 자동 포맷팅 (생년월일, 전화번호)
+    // ==========================================
+    function bindNumeric6(el) {
+      el.addEventListener("input", function () {
+        this.value = this.value.replace(/[^0-9]/g, "").slice(0, 6);
+      });
+    }
+
+    const birthInput = document.getElementById("apply-birth");
+    const findBirthInput = document.getElementById("find-birth");
+    bindNumeric6(birthInput);
+    bindNumeric6(findBirthInput);
+
+    const phoneInput = document.getElementById("apply-phone");
+    phoneInput.addEventListener("input", function () {
+      const nums = this.value.replace(/[^0-9]/g, "").slice(0, 11);
+      if (nums.length <= 3) {
+        this.value = nums;
+      } else if (nums.length <= 7) {
+        this.value = `${nums.slice(0, 3)}-${nums.slice(3)}`;
+      } else if (nums.length <= 10) {
+        this.value = `${nums.slice(0, 3)}-${nums.slice(3, 6)}-${nums.slice(6)}`;
+      } else {
+        this.value = `${nums.slice(0, 3)}-${nums.slice(3, 7)}-${nums.slice(7)}`;
+      }
+    });
+
+    // ==========================================
+    // 6. 원서 접수 이벤트 처리
+    // ==========================================
+    const applyForm = document.getElementById("apply-form");
+    const ticketBox = document.getElementById("ticket-box");
+    const submitBtn = document.getElementById("submit-btn");
+    const formError = document.getElementById("form-error");
+
+    function showApplyError(msg) {
+      formError.textContent = msg;
+      formError.style.display = "block";
+      SoundFX.error();
+    }
+
+    applyForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      formError.style.display = "none";
+
+      const name = document.getElementById("apply-name").value.trim();
+      const birthDate = birthInput.value.trim();
+      const phone = phoneInput.value.trim();
+      const admissionType = document.getElementById("apply-type").value.trim();
+      const position = document.getElementById("apply-position").value;
+      const motto = document.getElementById("apply-motto").value.trim();
+
+      if (!/^\d{6}$/.test(birthDate)) {
+        showApplyError("생년월일은 숫자 6자리로 정확히 입력해 주세요. (예: 080505)");
+        birthInput.focus();
+        return;
+      }
+
+      const rawPhone = phone.replace(/[^0-9]/g, "");
+      if (rawPhone.length < 10 || rawPhone.length > 11) {
+        showApplyError("전화번호 10~11자리를 정확히 입력해 주세요. (예: 010-1234-5678)");
+        phoneInput.focus();
+        return;
+      }
+
+      if (!position) {
+        showApplyError("모집단위(포지션)를 선택해 주세요.");
+        return;
+      }
+
+      const payload = { name, birthDate, phone, admissionType, position, motto };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "서버에 접수 중...";
+      SoundFX.click();
+
+      try {
+        const result = await FirebaseService.submitApplication(payload);
+
+        document.getElementById("tkt-id").textContent = result.examId;
+        document.getElementById("tkt-name").textContent = result.name;
+        document.getElementById("tkt-birth").textContent = result.birthDate;
+        document.getElementById("tkt-phone").textContent = result.phone;
+        document.getElementById("tkt-type").textContent = result.admissionType;
+        document.getElementById("tkt-position").textContent = result.position;
+        document.getElementById("tkt-date").textContent = result.submittedAtText;
+
+        applyForm.style.display = "none";
+        ticketBox.style.display = "block";
+        SoundFX.stamp();
+      } catch (err) {
+        console.error(err);
+        showApplyError(err.message || "접수 중 오류가 발생했습니다.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "원서 접수 완료 및 수험표 발급";
+      }
+    });
+
+    document.getElementById("print-btn").addEventListener("click", () => window.print());
+    document.getElementById("new-apply-btn").addEventListener("click", () => {
+      SoundFX.click();
+      applyForm.reset();
+      formError.style.display = "none";
+      ticketBox.style.display = "none";
+      applyForm.style.display = "block";
+    });
+
+    // ==========================================
+    // 7. 경쟁률 조회 이벤트 처리
+    // ==========================================
+    const refreshRatesBtn = document.getElementById("refresh-rates-btn");
+    const ratesError = document.getElementById("rates-error");
+
+    async function loadCompetitionRates() {
+      ratesError.style.display = "none";
+      refreshRatesBtn.disabled = true;
+      refreshRatesBtn.textContent = "불러오는 중...";
+
+      try {
+        const data = await FirebaseService.getCompetitionRates();
+        const tbody = document.getElementById("rate-tbody");
+        tbody.innerHTML = "";
+
+        let sumQuota = 0;
+        let sumApplicants = 0;
+
+        data.positions.forEach((row) => {
+          sumQuota += row.quota;
+          sumApplicants += row.applicants;
+          const ratio = row.quota > 0 ? row.applicants / row.quota : 0;
+          const isHot = ratio >= 1.5;
+
+          const tr = document.createElement("tr");
+
+          const tdPos = document.createElement("td");
+          tdPos.textContent = row.position;
+
+          const barBg = document.createElement("div");
+          barBg.className = "bar-bg";
+          const barFill = document.createElement("div");
+          barFill.className = isHot ? "bar-fill hot" : "bar-fill";
+          barFill.style.width = `${Math.min((ratio / 3) * 100, 100)}%`;
+          barBg.appendChild(barFill);
+          tdPos.appendChild(barBg);
+
+          const tdQuota = document.createElement("td");
+          tdQuota.textContent = `${row.quota}명`;
+
+          const tdApp = document.createElement("td");
+          tdApp.textContent = `${row.applicants}명`;
+
+          const tdRate = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = isHot ? "rate-badge hot" : "rate-badge";
+          badge.textContent = `${ratio.toFixed(2)} : 1`;
+          tdRate.appendChild(badge);
+
+          tr.appendChild(tdPos);
+          tr.appendChild(tdQuota);
+          tr.appendChild(tdApp);
+          tr.appendChild(tdRate);
+          tbody.appendChild(tr);
+        });
+
+        const totalRatio = sumQuota > 0 ? (sumApplicants / sumQuota).toFixed(2) : "0.00";
+        document.getElementById("total-quota").textContent = `${sumQuota}명`;
+        document.getElementById("total-applicants").textContent = `${sumApplicants}명`;
+        document.getElementById("total-rate").textContent = `${totalRatio} : 1`;
+        document.getElementById("rate-updated-at").textContent = `기준 일시: ${data.updatedAt}`;
+      } catch (err) {
+        console.error(err);
+        ratesError.textContent = err.message || "경쟁률을 불러오지 못했습니다.";
+        ratesError.style.display = "block";
+        SoundFX.error();
+      } finally {
+        refreshRatesBtn.disabled = false;
+        refreshRatesBtn.textContent = "🔄 실시간 경쟁률 새로고침";
+      }
+    }
+
+    refreshRatesBtn.addEventListener("click", () => {
+      SoundFX.click();
+      loadCompetitionRates();
+    });
+
+    // ==========================================
+    // 8. 수험번호 찾기 이벤트 처리
+    // ==========================================
+    const findForm = document.getElementById("find-form");
+    const findBtn = document.getElementById("find-btn");
+    const findError = document.getElementById("find-error");
+    const foundList = document.getElementById("found-list");
+
+    findForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      findError.style.display = "none";
+      foundList.style.display = "none";
+      foundList.innerHTML = "";
+
+      const name = document.getElementById("find-name").value.trim();
+      const birthDate = findBirthInput.value.trim();
+
+      if (!/^\d{6}$/.test(birthDate)) {
+        findError.textContent = "생년월일은 숫자 6자리로 입력해 주세요. (예: 080505)";
+        findError.style.display = "block";
+        SoundFX.error();
+        findBirthInput.focus();
+        return;
+      }
+
+      findBtn.disabled = true;
+      findBtn.textContent = "조회 중...";
+      SoundFX.click();
+
+      try {
+        const matches = await FirebaseService.findExamId({ name, birthDate });
+
+        if (matches.length === 0) {
+          findError.textContent = "입력하신 이름 및 생년월일과 일치하는 접수 내역이 없습니다.";
+          findError.style.display = "block";
+          SoundFX.error();
+          return;
+        }
+
+        matches.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "found-item";
+
+          const top = document.createElement("div");
+          top.className = "found-top";
+
+          const idEl = document.createElement("span");
+          idEl.className = "found-exam-id";
+          idEl.textContent = `수험번호: ${item.examId}`;
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-copy";
+          copyBtn.textContent = "복사";
+          copyBtn.addEventListener("click", () => {
+            SoundFX.click();
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(item.examId);
+              copyBtn.textContent = "복사됨!";
+              setTimeout(() => (copyBtn.textContent = "복사"), 1500);
+            }
+          });
+
+          top.appendChild(idEl);
+          top.appendChild(copyBtn);
+
+          const meta = document.createElement("div");
+          meta.className = "found-meta";
+          meta.textContent = `성명: ${item.name} (${item.birthDate}) · 전형: ${item.admissionType} · 모집단위: ${item.position}`;
+
+          const timeEl = document.createElement("div");
+          timeEl.className = "found-meta";
+          timeEl.style.fontSize = "12px";
+          timeEl.style.color = "#777";
+          timeEl.textContent = `접수 일시: ${item.submittedAtText || "-"}`;
+
+          card.appendChild(top);
+          card.appendChild(meta);
+          card.appendChild(timeEl);
+          foundList.appendChild(card);
+        });
+
+        foundList.style.display = "block";
+        SoundFX.found();
+      } catch (err) {
+        console.error(err);
+        findError.textContent = err.message || "조회 중 오류가 발생했습니다.";
+        findError.style.display = "block";
+        SoundFX.error();
+      } finally {
+        findBtn.disabled = false;
+        findBtn.textContent = "수험번호 조회하기";
+      }
+    });
+  </script>
+</body>
+</html>
