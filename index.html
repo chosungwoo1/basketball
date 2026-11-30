@@ -254,7 +254,50 @@
       width: 35%;
     }
 
-    /* 경쟁률 조회 화면 */
+    /* 전체 경쟁률 조회 화면 */
+    .rate-hero {
+      background: linear-gradient(135deg, #002c6a 0%, #0046a5 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 22px 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .rate-hero-label {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+
+    .rate-hero-value {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+
+    .hero-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .hero-bar-fill {
+      height: 100%;
+      background: #fbbc04;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    .rate-hero-desc {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
     .rate-summary {
       display: flex;
       justify-content: space-between;
@@ -282,6 +325,13 @@
       color: #002c6a;
     }
 
+    .sub-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #444;
+      margin-bottom: 8px;
+    }
+
     .rate-table {
       width: 100%;
       border-collapse: collapse;
@@ -291,57 +341,22 @@
 
     .rate-table th,
     .rate-table td {
-      padding: 11px 8px;
+      padding: 10px 12px;
       border-bottom: 1px solid #e5e9f0;
-      text-align: center;
     }
 
     .rate-table th {
       background-color: #f8f9fc;
       color: #444;
       font-size: 13px;
-    }
-
-    .rate-table td:first-child {
       text-align: left;
-      font-weight: 700;
-      color: #222;
-      padding-left: 10px;
     }
 
-    .rate-badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 12px;
-      font-size: 13px;
+    .rate-table th:last-child,
+    .rate-table td:last-child {
+      text-align: right;
       font-weight: 700;
-      background: #eef2f7;
       color: #002c6a;
-    }
-
-    .rate-badge.hot {
-      background: #fce8e6;
-      color: #c5221f;
-    }
-
-    .bar-bg {
-      width: 100%;
-      height: 6px;
-      background: #e8edf5;
-      border-radius: 3px;
-      margin-top: 6px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: #002c6a;
-      border-radius: 3px;
-      transition: width 0.4s ease;
-    }
-
-    .bar-fill.hot {
-      background: #d93025;
     }
 
     .rate-updated {
@@ -525,13 +540,22 @@
 
       <!-- ==================== 2. 경쟁률 조회 탭 ==================== -->
       <div id="tab-rates" class="tab-panel">
+        <div class="rate-hero">
+          <div class="rate-hero-label">특기자 전형 전체 경쟁률 (모집정원 4명 기준)</div>
+          <div class="rate-hero-value" id="hero-rate-value">0.00 : 1</div>
+          <div class="hero-bar-bg">
+            <div class="hero-bar-fill" id="hero-rate-bar" style="width: 0%;"></div>
+          </div>
+          <div class="rate-hero-desc">※ 포지션 구분 없이 전체 모집단위 통합으로 경쟁률을 산정합니다.</div>
+        </div>
+
         <div class="rate-summary">
           <div class="rate-summary-item">
-            <div class="label">총 모집인원</div>
-            <div class="val" id="total-quota">-</div>
+            <div class="label">전체 모집인원</div>
+            <div class="val" id="total-quota">4명</div>
           </div>
           <div class="rate-summary-item">
-            <div class="label">총 지원인원</div>
+            <div class="label">전체 지원인원</div>
             <div class="val" id="total-applicants">-</div>
           </div>
           <div class="rate-summary-item">
@@ -540,13 +564,12 @@
           </div>
         </div>
 
+        <div class="sub-title">📌 포지션별 지원 인원 현황 (참고용)</div>
         <table class="rate-table">
           <thead>
             <tr>
-              <th>모집단위 (포지션)</th>
-              <th>모집</th>
-              <th>지원</th>
-              <th>경쟁률</th>
+              <th>포지션</th>
+              <th>지원 인원</th>
             </tr>
           </thead>
           <tbody id="rate-tbody"></tbody>
@@ -612,20 +635,15 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // 포지션별 모집 정원 설정
-    const POSITION_QUOTAS = {
-      "포인트가드": 2,
-      "슈팅가드": 2,
-      "스몰포워드": 2,
-      "파워 포워드": 2,
-      "센터": 2
-    };
+    // 전체 모집 정원 (포지션 구분 없이 통합 4명)
+    const TOTAL_QUOTA = 4;
+    const POSITIONS = ["포인트가드", "슈팅가드", "스몰포워드", "파워 포워드", "센터"];
 
     // ==========================================
     // 2. Firebase Firestore 연동 서비스
     // ==========================================
     const FirebaseService = {
-      // (1) 원서 접수: 트랜잭션으로 수험번호 채번 + 경쟁률 카운트 증가 + 지원자 저장
+      // (1) 원서 접수
       async submitApplication(payload) {
         const statsRef = doc(db, "stats", "competition");
         const newAppRef = doc(collection(db, "applications"));
@@ -642,19 +660,26 @@
             "파워 포워드": 0,
             "센터": 0
           };
+          let currentTotal = 0;
 
           if (statsSnap.exists()) {
             const data = statsSnap.data();
             lastSeq = data.lastSeq || 20270000;
             counts = { ...counts, ...(data.counts || {}) };
+            currentTotal =
+              typeof data.totalApplicants === "number"
+                ? data.totalApplicants
+                : Object.values(counts).reduce((sum, n) => sum + (n || 0), 0);
           }
 
           const nextSeq = lastSeq + 1;
           const examId = String(nextSeq);
           counts[payload.position] = (counts[payload.position] || 0) + 1;
+          const totalApplicants = currentTotal + 1;
 
           transaction.set(statsRef, {
             lastSeq: nextSeq,
+            totalApplicants,
             counts,
             updatedAt: serverTimestamp()
           });
@@ -681,17 +706,23 @@
         return result;
       },
 
-      // (2) 경쟁률 조회
+      // (2) 전체 경쟁률 조회 (모집 정원 4명 기준)
       async getCompetitionRates() {
         const statsRef = doc(db, "stats", "competition");
         const statsSnap = await getDoc(statsRef);
 
         let counts = {};
+        let totalApplicants = 0;
         let updatedAtText = "아직 접수된 내역이 없습니다.";
 
         if (statsSnap.exists()) {
           const data = statsSnap.data();
           counts = data.counts || {};
+          totalApplicants =
+            typeof data.totalApplicants === "number"
+              ? data.totalApplicants
+              : Object.values(counts).reduce((sum, n) => sum + (n || 0), 0);
+
           if (data.updatedAt && typeof data.updatedAt.toDate === "function") {
             updatedAtText = data.updatedAt.toDate().toLocaleString("ko-KR");
           } else {
@@ -699,13 +730,17 @@
           }
         }
 
-        const positions = Object.keys(POSITION_QUOTAS).map((pos) => ({
+        const positions = POSITIONS.map((pos) => ({
           position: pos,
-          quota: POSITION_QUOTAS[pos],
           applicants: counts[pos] || 0
         }));
 
-        return { updatedAt: updatedAtText, positions };
+        return {
+          quota: TOTAL_QUOTA,
+          totalApplicants,
+          updatedAt: updatedAtText,
+          positions
+        };
       },
 
       // (3) 이름 + 생년월일로 수험번호 찾기
@@ -920,7 +955,7 @@
     });
 
     // ==========================================
-    // 7. 경쟁률 조회 이벤트 처리
+    // 7. 경쟁률 조회 이벤트 처리 (전체 4명 기준)
     // ==========================================
     const refreshRatesBtn = document.getElementById("refresh-rates-btn");
     const ratesError = document.getElementById("rates-error");
@@ -932,55 +967,34 @@
 
       try {
         const data = await FirebaseService.getCompetitionRates();
+        const ratio = data.quota > 0 ? data.totalApplicants / data.quota : 0;
+        const rateText = `${ratio.toFixed(2)} : 1`;
+
+        document.getElementById("hero-rate-value").textContent = rateText;
+        // 막대 그래프는 5:1 경쟁률을 100% 기준으로 시각화
+        document.getElementById("hero-rate-bar").style.width = `${Math.min((ratio / 5) * 100, 100)}%`;
+
+        document.getElementById("total-quota").textContent = `${data.quota}명`;
+        document.getElementById("total-applicants").textContent = `${data.totalApplicants}명`;
+        document.getElementById("total-rate").textContent = rateText;
+        document.getElementById("rate-updated-at").textContent = `기준 일시: ${data.updatedAt}`;
+
         const tbody = document.getElementById("rate-tbody");
         tbody.innerHTML = "";
 
-        let sumQuota = 0;
-        let sumApplicants = 0;
-
         data.positions.forEach((row) => {
-          sumQuota += row.quota;
-          sumApplicants += row.applicants;
-          const ratio = row.quota > 0 ? row.applicants / row.quota : 0;
-          const isHot = ratio >= 1.5;
-
           const tr = document.createElement("tr");
 
           const tdPos = document.createElement("td");
           tdPos.textContent = row.position;
 
-          const barBg = document.createElement("div");
-          barBg.className = "bar-bg";
-          const barFill = document.createElement("div");
-          barFill.className = isHot ? "bar-fill hot" : "bar-fill";
-          barFill.style.width = `${Math.min((ratio / 3) * 100, 100)}%`;
-          barBg.appendChild(barFill);
-          tdPos.appendChild(barBg);
-
-          const tdQuota = document.createElement("td");
-          tdQuota.textContent = `${row.quota}명`;
-
           const tdApp = document.createElement("td");
           tdApp.textContent = `${row.applicants}명`;
 
-          const tdRate = document.createElement("td");
-          const badge = document.createElement("span");
-          badge.className = isHot ? "rate-badge hot" : "rate-badge";
-          badge.textContent = `${ratio.toFixed(2)} : 1`;
-          tdRate.appendChild(badge);
-
           tr.appendChild(tdPos);
-          tr.appendChild(tdQuota);
           tr.appendChild(tdApp);
-          tr.appendChild(tdRate);
           tbody.appendChild(tr);
         });
-
-        const totalRatio = sumQuota > 0 ? (sumApplicants / sumQuota).toFixed(2) : "0.00";
-        document.getElementById("total-quota").textContent = `${sumQuota}명`;
-        document.getElementById("total-applicants").textContent = `${sumApplicants}명`;
-        document.getElementById("total-rate").textContent = `${totalRatio} : 1`;
-        document.getElementById("rate-updated-at").textContent = `기준 일시: ${data.updatedAt}`;
       } catch (err) {
         console.error(err);
         ratesError.textContent = err.message || "경쟁률을 불러오지 못했습니다.";
