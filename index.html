@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2027학년도 DBTech 특기자 전형 입학 포털</title>
   <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -31,6 +33,11 @@
       box-shadow: 0 12px 32px rgba(0, 30, 80, 0.1);
       overflow: hidden;
       border-top: 6px solid #002c6a;
+      transition: max-width 0.25s ease;
+    }
+
+    .container.wide-mode {
+      max-width: 1060px;
     }
 
     .header {
@@ -93,19 +100,22 @@
       display: flex;
       background-color: #f8f9fc;
       border-bottom: 1px solid #e5e9f0;
+      flex-wrap: wrap;
     }
 
     .tab-btn {
       flex: 1;
-      padding: 14px 8px;
+      min-width: 110px;
+      padding: 13px 6px;
       border: none;
       background: transparent;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #667085;
       cursor: pointer;
       border-bottom: 3px solid transparent;
       transition: all 0.2s;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
@@ -182,30 +192,13 @@
       margin-top: 6px;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background-color: #001f4d;
     }
 
     .btn-primary:disabled {
       background-color: #7c92b0;
-      cursor: wait;
-    }
-
-    .btn-secondary {
-      width: 100%;
-      padding: 12px;
-      background-color: #eef2f7;
-      color: #333;
-      font-size: 14px;
-      font-weight: 600;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .btn-secondary:hover {
-      background-color: #e0e6ef;
+      cursor: not-allowed;
     }
 
     .error-msg {
@@ -215,49 +208,6 @@
       text-align: center;
       display: none;
       line-height: 1.5;
-    }
-
-    /* 수험표 화면 */
-    .ticket-box {
-      display: none;
-      text-align: center;
-    }
-
-    .ticket-card {
-      border: 2px solid #002c6a;
-      border-radius: 10px;
-      padding: 20px 18px;
-      background: #fdfefe;
-      margin-bottom: 16px;
-    }
-
-    .ticket-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: #002c6a;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 2px dashed #ccd4e0;
-    }
-
-    .info-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 14px 0;
-      font-size: 14px;
-      text-align: left;
-    }
-
-    .info-table th,
-    .info-table td {
-      padding: 10px 12px;
-      border: 1px solid #e5e9f0;
-    }
-
-    .info-table th {
-      background-color: #f8f9fc;
-      color: #555;
-      width: 35%;
     }
 
     /* 전체 경쟁률 조회 화면 */
@@ -406,16 +356,1595 @@
       line-height: 1.6;
     }
 
+    /* ==================== 4. 서울대 스타일 합격자 조회 ==================== */
+    .snu-wrap {
+      border: 1px solid #d9e0ea;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .snu-top-utility {
+      background-color: #0b1b3a;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 16px;
+    }
+
+    .snu-util-btn {
+      background: transparent;
+      border: none;
+      color: #d6e0f0;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .snu-util-btn:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .snu-header {
+      background: linear-gradient(180deg, #1a3568 0%, #122752 100%);
+      border-bottom: 3px solid #0b1b3a;
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .snu-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .snu-brand-ko {
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .snu-brand-en {
+      color: #c8d6ee;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    .snu-header-title {
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .snu-body {
+      padding: 24px 22px 28px;
+    }
+
+    .snu-lookup-box {
+      max-width: 500px;
+      margin: 4px auto 0;
+      border-top: 2px solid #163264;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .snu-lookup-head {
+      background: #f5f7fa;
+      padding: 13px 16px;
+      border-bottom: 1px solid #dce3ec;
+    }
+
+    .snu-lookup-head h2 {
+      font-size: 15px;
+      color: #163264;
+      margin-bottom: 4px;
+    }
+
+    .snu-lookup-head p {
+      font-size: 12px;
+      color: #555;
+    }
+
+    .snu-lookup-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .snu-lookup-table th,
+    .snu-lookup-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+
+    .snu-lookup-table th {
+      width: 35%;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .snu-lookup-table input {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      border: 1px solid #bcc6d4;
+      border-radius: 2px;
+      outline: none;
+    }
+
+    .snu-lookup-table input:focus {
+      border-color: #163264;
+    }
+
+    .snu-lookup-actions {
+      padding: 16px 14px 18px;
+      text-align: center;
+    }
+
+    .btn-snu-portal {
+      display: inline-block;
+      background: linear-gradient(180deg, #21407a 0%, #142b57 100%);
+      color: #fff;
+      border: 1px solid #0e2044;
+      padding: 9px 24px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .btn-snu-portal:hover:not(:disabled) {
+      background: linear-gradient(180deg, #284c91 0%, #183469 100%);
+    }
+
+    .btn-snu-portal:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .snu-lookup-guide {
+      max-width: 500px;
+      margin: 14px auto 0;
+      font-size: 12px;
+      color: #666;
+      line-height: 1.65;
+    }
+
+    .snu-result-wrap {
+      display: none;
+    }
+
+    .snu-result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .snu-result-actions-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-reopen-walkout {
+      background: linear-gradient(90deg, #002c6a, #1d4ed8);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reopen-walkout:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-snu-logout {
+      background: linear-gradient(180deg, #ffffff 0%, #e9edf2 100%);
+      border: 1px solid #b5becb;
+      border-radius: 3px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #222;
+      cursor: pointer;
+    }
+
+    .snu-logout-warn {
+      font-size: 11.5px;
+      color: #c96a1b;
+      font-weight: 600;
+    }
+
+    /* ==========================================
+       전체화면 BC 워크아웃 오버레이 (고성능 최적화)
+    ========================================== */
+    .walkout-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: #03050a;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #fff;
+      user-select: none;
+    }
+
+    .walkout-overlay.open {
+      display: flex;
+    }
+
+    .walkout-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #0c1428 0%, #03050a 78%);
+    }
+
+    .walkout-stage.shake-hard {
+      animation: shakeHard 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes shakeHard {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-8px, -5px, 0); }
+      40% { transform: translate3d(7px, 5px, 0); }
+      60% { transform: translate3d(-5px, 3px, 0); }
+      80% { transform: translate3d(4px, -3px, 0); }
+    }
+
+    /* 오버레이 상단 유틸 버튼 */
+    .wo-top-bar {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      right: 18px;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .wo-top-btn {
+      pointer-events: auto;
+      background: rgba(10, 15, 28, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .wo-top-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      transform: translateY(-1px);
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fef9c3 55%, rgba(255,255,255,0.7) 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      will-change: opacity;
+    }
+
+    .flash-overlay.boom {
+      animation: whiteBoom 0.85s ease-out forwards;
+    }
+
+    @keyframes whiteBoom {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    /* 0) DBTech 카드 대기 화면 (클릭해서 시작) */
+    .pack-wait-scene {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(30, 64, 175, 0.42) 0%, rgba(15, 23, 42, 0.85) 45%, #02040a 82%);
+      padding: 20px;
+    }
+
+    .pack-spotlight {
+      position: absolute;
+      width: min(560px, 90vw);
+      height: min(560px, 90vw);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.22) 0%, rgba(56, 189, 248, 0.14) 40%, transparent 72%);
+      pointer-events: none;
+      animation: packSpotPulse 2.8s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    @keyframes packSpotPulse {
+      0% { transform: scale(0.94); opacity: 0.75; }
+      100% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .pack-float-wrap {
+      position: relative;
+      z-index: 5;
+      perspective: 1100px;
+      cursor: pointer;
+      animation: packFloat 3.2s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes packFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-0.8deg); }
+      50% { transform: translate3d(0, -16px, 0) rotate(0.8deg); }
+    }
+
+    .pack-card-outer {
+      width: clamp(235px, 28vw, 290px);
+      height: clamp(350px, 50vh, 430px);
+      transition: transform 0.18s ease-out;
+      will-change: transform;
+      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.85));
+    }
+
+    .pack-float-wrap:hover .pack-card-outer {
+      transform: scale(1.05);
+    }
+
+    .pack-float-wrap:active .pack-card-outer {
+      transform: scale(0.97);
+    }
+
+    .tier-dbtech-pack {
+      background:
+        radial-gradient(circle at 80% 18%, rgba(56, 189, 248, 0.35) 0%, transparent 48%),
+        radial-gradient(circle at 20% 80%, rgba(245, 158, 11, 0.35) 0%, transparent 50%),
+        linear-gradient(155deg, #0b1f47 0%, #002c6a 46%, #0f172a 100%);
+      color: #ffffff;
+      box-shadow: inset 0 0 0 4px #fde047, inset 0 0 0 8px rgba(56, 189, 248, 0.45);
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 18px 26px;
+      text-align: center;
+    }
+
+    .pack-top-sub {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      color: #fde047;
+      z-index: 4;
+    }
+
+    .pack-center-emblem {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 4;
+    }
+
+    .pack-title-main {
+      font-size: 2.35rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    .pack-title-ko {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.5px;
+    }
+
+    .pack-open-pill {
+      z-index: 4;
+      background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b);
+      color: #451a03;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 8px 20px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .pack-tap-hint {
+      position: relative;
+      z-index: 5;
+      margin-top: 24px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fef08a;
+      letter-spacing: 0.6px;
+      animation: tapHintPulse 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes tapHintPulse {
+      0% { opacity: 0.65; transform: translate3d(0, 0, 0); }
+      100% { opacity: 1; transform: translate3d(0, -4px, 0); }
+    }
+
+    /* 1) 3D 네온 터널 (고성능 GPU 합성 전용) */
+    .tunnel-scene {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #0c1224 0%, #030408 80%);
+      perspective: 780px;
+      overflow: hidden;
+      z-index: 12;
+    }
+
+    .tunnel-wall {
+      position: absolute;
+      top: -10%;
+      bottom: -10%;
+      width: 52%;
+      background: linear-gradient(90deg, var(--tun-wall1, #3b0764), var(--tun-wall2, #9333ea));
+      opacity: 0.92;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .tunnel-wall-left {
+      left: -12%;
+      transform-origin: right center;
+      transform: rotateY(58deg);
+      border-right: 5px solid var(--tun-neon, #38bdf8);
+    }
+
+    .tunnel-wall-right {
+      right: -12%;
+      transform-origin: left center;
+      transform: rotateY(-58deg);
+      border-left: 5px solid var(--tun-neon, #38bdf8);
+    }
+
+    .tunnel-ceiling {
+      position: absolute;
+      top: -15%;
+      left: 10%;
+      right: 10%;
+      height: 45%;
+      background: linear-gradient(180deg, var(--tun-wall2, #7c3aed), #0a0618);
+      transform-origin: bottom center;
+      transform: rotateX(-68deg);
+      opacity: 0.85;
+    }
+
+    .tunnel-floor {
+      position: absolute;
+      bottom: -15%;
+      left: 0;
+      right: 0;
+      height: 50%;
+      background: linear-gradient(180deg, #070912 0%, #172036 100%);
+      transform-origin: top center;
+      transform: rotateX(68deg);
+    }
+
+    .floor-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--tun-neon, #38bdf8);
+    }
+    .floor-line.left { left: 26%; transform: rotate(12deg); }
+    .floor-line.right { right: 26%; transform: rotate(-12deg); }
+
+    .tunnel-door {
+      width: clamp(280px, 34vw, 420px);
+      height: clamp(230px, 34vh, 330px);
+      background: radial-gradient(circle at 50% 45%, #161c2e 0%, #020307 82%);
+      border: 5px solid var(--tun-neon, #38bdf8);
+      border-bottom: none;
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      animation: doorZoom 7.2s cubic-bezier(0.22, 0.72, 0.25, 1) forwards;
+    }
+
+    @keyframes doorZoom {
+      0% { transform: scale(0.72); }
+      100% { transform: scale(1.24); }
+    }
+
+    .tunnel-gate-ring {
+      position: absolute;
+      width: clamp(280px, 34vw, 420px);
+      height: clamp(230px, 34vh, 330px);
+      border: 4px solid var(--tun-neon, #38bdf8);
+      opacity: 0;
+      z-index: 6;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: gateFly 1.7s linear infinite;
+    }
+
+    @keyframes gateFly {
+      0% { transform: scale(0.5); opacity: 0; }
+      30% { opacity: 0.85; }
+      100% { transform: scale(2.45); opacity: 0; }
+    }
+
+    .tunnel-emerge {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emerge-anim {
+      will-change: transform, opacity;
+      animation: emergeOut 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes emergeOut {
+      0% { transform: scale(0.2); opacity: 0; }
+      65% { transform: scale(1.07); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* 2) 워크아웃 포디움 스테이지 */
+    .podium-scene {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 14;
+      background:
+        radial-gradient(circle at 50% 44%, var(--stage-bg-mid, #4c1d95) 0%, var(--stage-bg-dark, #0f0722) 64%, #03040a 100%);
+    }
+
+    .stage-halo {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      width: min(620px, 90vw);
+      height: min(620px, 90vw);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(255,255,255,0.16) 0%, transparent 64%),
+        conic-gradient(
+          from 0deg,
+          transparent 0deg, var(--beam-col) 25deg, transparent 55deg,
+          var(--beam-col) 110deg, transparent 145deg,
+          var(--beam-col) 200deg, transparent 235deg,
+          var(--beam-col) 295deg, transparent 330deg
+        );
+      -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 68%);
+      mask-image: radial-gradient(circle, #000 15%, transparent 68%);
+      opacity: 0.55;
+      z-index: 3;
+      pointer-events: none;
+      will-change: transform;
+      animation: haloSpin 16s linear infinite;
+    }
+
+    @keyframes haloSpin {
+      0% { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+      100% { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
+    }
+
+    .stadium-led-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .led-wing {
+      position: absolute;
+      top: 10%;
+      width: 34%;
+      height: 64%;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 2px, transparent 2px, transparent 8px),
+        linear-gradient(135deg, var(--led-1), var(--led-2));
+      border: 3px solid var(--led-border);
+    }
+
+    .led-wing.left { left: -4%; transform: perspective(600px) rotateY(28deg) skewY(-4deg); }
+    .led-wing.right { right: -4%; transform: perspective(600px) rotateY(-28deg) skewY(4deg); }
+
+    .stadium-beams {
+      position: absolute;
+      top: -15%;
+      left: 50%;
+      width: 140%;
+      height: 115%;
+      background: conic-gradient(from 155deg at 50% 0%,
+        transparent 0deg, var(--beam-col) 14deg, transparent 26deg,
+        var(--beam-col) 40deg, transparent 54deg,
+        var(--beam-col) 68deg, transparent 82deg);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 88%);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 88%);
+      opacity: 0.45;
+      z-index: 2;
+      pointer-events: none;
+      will-change: transform;
+      animation: beamSway 5.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes beamSway {
+      0% { transform: translate3d(-50%, 0, 0) rotate(-5deg); }
+      100% { transform: translate3d(-50%, 0, 0) rotate(5deg); }
+    }
+
+    /* 상단 합격/예비/불합격 리본 배너 */
+    .status-top-banner {
+      position: relative;
+      z-index: 15;
+      margin-bottom: 14px;
+      padding: 8px 26px;
+      border-radius: 999px;
+      font-size: clamp(0.92rem, 1.8vw, 1.1rem);
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      will-change: transform, opacity;
+      animation: bannerDrop 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes bannerDrop {
+      0% { transform: translate3d(0, -28px, 0) scale(0.85); opacity: 0; }
+      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    }
+
+    .banner-pass-1 {
+      background: linear-gradient(90deg, #ffffff, #fde047, #ffffff);
+      color: #78350f;
+      border: 2px solid #ffffff;
+    }
+
+    .banner-pass {
+      background: linear-gradient(90deg, #065f46, #10b981, #34d399, #065f46);
+      color: #ffffff;
+      border: 2px solid #a7f3d0;
+    }
+
+    .banner-reserve {
+      background: linear-gradient(90deg, #1e293b, #334155, #1e293b);
+      color: #f8fafc;
+      border: 2px solid #94a3b8;
+    }
+
+    .banner-fail {
+      background: linear-gradient(90deg, #451a03, #78350f, #451a03);
+      color: #fef3c7;
+      border: 2px solid #b45309;
+    }
+
+    /* [좌측 기둥] + [중앙 쉴드 카드] + [우측 기둥] */
+    .podium-trio {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 3.5vw, 48px);
+      margin-bottom: 58px;
+      padding: 0 16px;
+    }
+
+    .side-pillar {
+      width: clamp(108px, 12vw, 152px);
+      height: clamp(270px, 41vh, 345px);
+      background: linear-gradient(180deg, var(--pil-top) 0%, var(--pil-mid) 52%, var(--pil-bot) 100%);
+      border: 3.5px solid var(--pil-border, #fffbeb);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 10px 16px;
+      position: relative;
+      overflow: hidden;
+      will-change: transform, opacity;
+      animation: pillarRise 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pillarRise {
+      0% { transform: translate3d(0, 90px, 0) scaleY(0.7); opacity: 0; }
+      100% { transform: translate3d(0, 0, 0) scaleY(1); opacity: 1; }
+    }
+
+    .pillar-ovr {
+      font-size: clamp(2.5rem, 4vw, 3.4rem);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -2px;
+      color: var(--pil-ovr-col, #ffffff);
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+      z-index: 2;
+    }
+
+    .pillar-status-pill {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.68);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      letter-spacing: 0.5px;
+      z-index: 2;
+    }
+
+    .pillar-crest {
+      width: 62px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .pillar-flag {
+      width: 64px;
+      height: 43px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    /* 중앙 3D 플립 쉴드형 선수 카드 */
+    .card-3d-wrapper {
+      perspective: 1200px;
+      width: clamp(232px, 24vw, 286px);
+      height: clamp(346px, 49vh, 422px);
+      z-index: 12;
+      will-change: transform, opacity;
+      animation: cardSlamIn 1.15s cubic-bezier(0.18, 0.89, 0.32, 1.15) forwards;
+      cursor: pointer;
+    }
+
+    @keyframes cardSlamIn {
+      0% { transform: scale(0.25) translate3d(0, -100px, 0) rotateY(360deg); opacity: 0; }
+      72% { transform: scale(1.04) translate3d(0, 0, 0) rotateY(0deg); opacity: 1; }
+      100% { transform: scale(1) translate3d(0, 0, 0); opacity: 1; }
+    }
+
+    .card-tilt-layer {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      will-change: transform;
+      filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.82));
+    }
+
+    .card-flip-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .card-flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .card-face-back {
+      transform: rotateY(180deg);
+    }
+
+    .fc-shield-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      clip-path: polygon(
+        8% 4%, 50% 0%, 92% 4%,
+        97% 14%, 97% 72%,
+        86% 85%, 50% 100%, 14% 85%,
+        3% 72%, 3% 14%
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .fc-shield-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 1px, transparent 1px, transparent 10px);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .tier-icon {
+      background:
+        radial-gradient(circle at 75% 22%, rgba(125, 211, 252, 0.7) 0%, transparent 45%),
+        linear-gradient(155deg, #ffffff 0%, #fffbeb 25%, #fef3c7 52%, #fde047 80%, #d97706 100%);
+      color: #451a03;
+      box-shadow: inset 0 0 0 4px #ffffff, inset 0 0 0 8px #f59e0b;
+    }
+    .tier-icon .fc-ovr {
+      background: linear-gradient(180deg, #92400e 0%, #451a03 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tier-special {
+      background:
+        radial-gradient(circle at 78% 20%, rgba(56, 189, 248, 0.42) 0%, transparent 48%),
+        linear-gradient(160deg, #1e1b4b 0%, #581c87 42%, #86198f 76%, #0f0722 100%);
+      color: #ffffff;
+      box-shadow: inset 0 0 0 4px #f472b6, inset 0 0 0 8px rgba(56, 189, 248, 0.55);
+    }
+
+    .tier-gold-rare {
+      background:
+        radial-gradient(circle at 75% 24%, rgba(254, 240, 138, 0.44) 0%, transparent 46%),
+        linear-gradient(160deg, #291802 0%, #78350f 38%, #b45309 72%, #1c1002 100%);
+      color: #fef9c3;
+      box-shadow: inset 0 0 0 4px #fde047, inset 0 0 0 8px rgba(245, 158, 11, 0.5);
+    }
+
+    .tier-gold {
+      background:
+        radial-gradient(circle at 75% 25%, rgba(250, 204, 21, 0.4) 0%, transparent 45%),
+        linear-gradient(160deg, #0f172a 0%, #1e3a8a 46%, #1d4ed8 76%, #0b132b 100%);
+      color: #fef08a;
+      box-shadow: inset 0 0 0 4px #facc15, inset 0 0 0 8px rgba(96, 165, 250, 0.45);
+    }
+
+    .tier-silver-rare {
+      background:
+        radial-gradient(circle at 75% 25%, rgba(125, 211, 252, 0.4) 0%, transparent 48%),
+        linear-gradient(160deg, #0f172a 0%, #334155 44%, #64748b 76%, #0f172a 100%);
+      color: #f8fafc;
+      box-shadow: inset 0 0 0 4px #e2e8f0, inset 0 0 0 8px rgba(56, 189, 248, 0.45);
+    }
+
+    /* 불합격 머드 브라운 카드 */
+    .tier-fail {
+      background:
+        radial-gradient(circle at 75% 25%, rgba(180, 83, 9, 0.35) 0%, transparent 48%),
+        linear-gradient(160deg, #1c1208 0%, #451a03 44%, #5c2d16 76%, #140c04 100%);
+      color: #fde68a;
+      box-shadow: inset 0 0 0 4px #92400e, inset 0 0 0 8px rgba(120, 53, 15, 0.65);
+    }
+
+    .holo-glare {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.34) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .card-aurora-shimmer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, transparent 28%, rgba(255,255,255,0.3) 48%, transparent 68%);
+      transform: translateX(-100%);
+      animation: auroraSweep 3.4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 6;
+      will-change: transform;
+    }
+
+    @keyframes auroraSweep {
+      0% { transform: translateX(-120%); }
+      60%, 100% { transform: translateX(120%); }
+    }
+
+    .front-layout {
+      padding: 15px 14px 0;
+    }
+
+    .front-top-title {
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      opacity: 0.94;
+      z-index: 5;
+    }
+
+    .front-hero {
+      display: flex;
+      flex: 1;
+      position: relative;
+      z-index: 4;
+      align-items: flex-end;
+      margin-top: 2px;
+    }
+
+    .fc-left-col {
+      width: 34%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding-bottom: 10px;
+      z-index: 6;
+    }
+
+    .fc-ovr {
+      font-size: 2.7rem;
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -2px;
+    }
+
+    .fc-pos {
+      font-size: 0.94rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .fc-mini-flag {
+      width: 34px;
+      height: 23px;
+      margin: 2px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fc-mini-crest {
+      width: 34px;
+      height: 38px;
+    }
+
+    .fc-portrait-col {
+      width: 66%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .fc-crown {
+      position: absolute;
+      top: 2px;
+      font-size: 1.45rem;
+      z-index: 7;
+      animation: crownFloat 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes crownFloat {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-4px); }
+    }
+
+    .fc-silhouette-wrap {
+      width: 150px;
+      height: 168px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: -2px;
+      z-index: 5;
+    }
+
+    .fc-silhouette-glow {
+      position: absolute;
+      top: 12px;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.34) 0%, transparent 70%);
+      z-index: 1;
+    }
+
+    .fc-silhouette-svg {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .fc-grade-box {
+      position: absolute;
+      right: 4px;
+      bottom: 8px;
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      color: #0f172a;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 5px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.42);
+      z-index: 7;
+    }
+
+    .fc-front-bottom {
+      margin: 0 -14px;
+      padding: 10px 16px 15px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(241,245,249,0.95) 100%);
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      border-top: 2px solid rgba(255,255,255,0.95);
+      position: relative;
+      z-index: 6;
+    }
+
+    .tier-icon .fc-front-bottom {
+      background: linear-gradient(180deg, #78350f 0%, #451a03 100%);
+      color: #fffbeb;
+      border-top: 2px solid #fde047;
+    }
+
+    .tier-fail .fc-front-bottom {
+      background: linear-gradient(180deg, #451a03 0%, #291002 100%);
+      color: #fde68a;
+      border-top: 2px solid #b45309;
+    }
+
+    .fc-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .fc-class-tag {
+      font-size: 0.66rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #1e293b;
+      color: #fde047;
+      letter-spacing: 0.5px;
+    }
+
+    .tier-icon .fc-class-tag {
+      background: #fde047;
+      color: #451a03;
+    }
+
+    .tier-fail .fc-class-tag {
+      background: #78350f;
+      color: #fef3c7;
+    }
+
+    .fc-name-main {
+      font-size: 1.34rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+    }
+
+    .fc-hex-num {
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, #cbd5e1, #ffffff, #94a3b8);
+      color: #0f172a;
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .tier-icon .fc-hex-num {
+      background: linear-gradient(135deg, #fde047, #ffffff, #f59e0b);
+      color: #451a03;
+    }
+
+    .tier-fail .fc-hex-num {
+      background: linear-gradient(135deg, #b45309, #fde68a, #78350f);
+      color: #291002;
+    }
+
+    /* 카드 뒷면 */
+    .back-layout {
+      padding: 16px 20px 66px;
+      justify-content: flex-start;
+      gap: 7px;
+      background: linear-gradient(170deg, rgba(10, 14, 28, 0.96) 0%, rgba(15, 23, 42, 0.99) 100%);
+      color: #f8fafc;
+    }
+
+    .tier-icon.back-layout {
+      background: linear-gradient(170deg, #451a03 0%, #271002 65%, #160901 100%);
+      color: #fffbeb;
+    }
+
+    .tier-fail.back-layout {
+      background: linear-gradient(170deg, #271204 0%, #160901 100%);
+      color: #fef3c7;
+    }
+
+    .back-header {
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 6px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .back-status {
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #fde047;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .back-title {
+      font-size: 1.18rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+    }
+
+    .back-meta {
+      font-size: 0.66rem;
+      opacity: 0.88;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .back-summary-row {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      position: relative;
+      z-index: 4;
+    }
+
+    .back-summary-row span strong {
+      color: #fde047;
+      font-size: 0.82rem;
+    }
+
+    .back-stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 2px 2px 0;
+      position: relative;
+      z-index: 4;
+    }
+
+    .back-stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .back-stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.69rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .back-stat-label strong.max-val {
+      color: #fde047;
+    }
+
+    .back-stat-bar {
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .back-stat-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #fde047);
+    }
+
+    .tier-fail .back-stat-fill {
+      background: linear-gradient(90deg, #78350f, #b45309);
+    }
+
+    /* 하단 계단 포디움 */
+    .podium-stairs {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      max-width: 920px;
+      height: 76px;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stair-top {
+      width: 72%;
+      height: 14px;
+      background: linear-gradient(90deg, #1e293b, var(--stair-bright), #1e293b);
+      border-top: 2px solid #fffbeb;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .stair-steps {
+      width: 88%;
+      flex: 1;
+      background: repeating-linear-gradient(
+        180deg,
+        var(--stair-step1) 0px,
+        var(--stair-step1) 6px,
+        #0b0f1c 6px,
+        #0b0f1c 10px
+      );
+      clip-path: polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%);
+      border-top: 2px solid rgba(255,255,255,0.45);
+    }
+
+    .skip-btn {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      z-index: 35;
+      display: none;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      background: rgba(0,0,0,0.82);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .skip-btn:hover {
+      background: rgba(20,25,40,0.95);
+    }
+
+    .walkout-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 36;
+      display: none;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: max-content;
+      max-width: 94vw;
+    }
+
+    .walkout-controls button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .walkout-controls button:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+
+    .btn-wo-flip {
+      background: linear-gradient(90deg, #0284c7, #4f46e5);
+      color: #fff;
+    }
+
+    .btn-wo-replay {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+      color: #fff;
+    }
+
+    .btn-wo-official {
+      background: linear-gradient(90deg, #ffffff, #e2e8f0);
+      color: #0f172a;
+    }
+
+    /* 공식 결과표 (서울대 스타일) */
+    #snu-official-details {
+      display: block;
+    }
+
+    .snu-official-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 2px solid #2b4578;
+      border-bottom: 2px solid #9aa8bd;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .snu-official-table th,
+    .snu-official-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #d9e0ea;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .snu-official-table th {
+      background: #f4f6f9;
+      color: #475569;
+      font-weight: 700;
+      width: 19%;
+      border-right: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .snu-official-table td {
+      background: #fff;
+      color: #111;
+      width: 31%;
+    }
+
+    .snu-official-table td.has-right-border {
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .snu-status-pass {
+      font-weight: 800;
+      color: #0b2c68;
+      font-size: 14px;
+    }
+
+    .snu-status-waitlist {
+      font-weight: 800;
+      color: #b45309;
+      font-size: 14px;
+    }
+
+    .snu-status-fail {
+      font-weight: 800;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .snu-sub-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #163264;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .snu-sub-title span {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: #64748b;
+    }
+
+    .snu-score-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .snu-score-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 2px solid #2b4578;
+      border-bottom: 1px solid #9aa8bd;
+      font-size: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+      min-width: 540px;
+    }
+
+    .snu-score-table th,
+    .snu-score-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid #d9e0ea;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .snu-score-table th:last-child,
+    .snu-score-table td:last-child {
+      border-right: none;
+    }
+
+    .snu-score-table th {
+      background: #f4f6f9;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .snu-score-table td.total-cell {
+      font-weight: 800;
+      color: #0b2c68;
+      background: #f8fafd;
+    }
+
+    .snu-notice-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+
+    .snu-print-wrap {
+      text-align: center;
+    }
+
+    .snu-print-title {
+      display: none;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 6px;
+      color: #111;
+      margin: 16px 0 22px;
+    }
+
+    .snu-print-stamp {
+      display: none;
+      margin-top: 34px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111;
+      line-height: 2;
+    }
+
+    @media (max-width: 680px) {
+      .side-pillar {
+        display: none;
+      }
+      .snu-official-table th,
+      .snu-official-table td {
+        padding: 8px 7px;
+        font-size: 12px;
+      }
+      .snu-body {
+        padding: 18px 14px 22px;
+      }
+      .tab-btn {
+        font-size: 12.5px;
+        min-width: 85px;
+      }
+      .walkout-controls button {
+        padding: 8px 13px;
+        font-size: 12.5px;
+      }
+    }
+
     @media print {
       body { background: #fff; padding: 0; }
-      .container { box-shadow: none; border: 1px solid #000; }
-      .no-print { display: none !important; }
+      .container { box-shadow: none; border: 1px solid #000; max-width: 100% !important; }
+      .no-print,
+      .walkout-overlay { display: none !important; }
+      body.printing-result .header,
+      body.printing-result .tabs,
+      body.printing-result .snu-top-utility,
+      body.printing-result .snu-result-top,
+      body.printing-result .snu-print-wrap {
+        display: none !important;
+      }
+      body.printing-result #snu-official-details {
+        display: block !important;
+      }
+      body.printing-result .container {
+        border: none;
+      }
+      body.printing-result .content {
+        padding: 0;
+      }
+      body.printing-result .snu-wrap {
+        border: none;
+      }
+      body.printing-result .snu-header {
+        background: #122752 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body.printing-result .snu-print-title,
+      body.printing-result .snu-print-stamp {
+        display: block;
+      }
     }
   </style>
 </head>
 <body>
 
-  <div class="container">
+  <div id="main-container" class="container">
     <div class="header">
       <button type="button" id="sound-toggle" class="sound-toggle no-print">🔊 효과음 ON</button>
 
@@ -443,38 +1972,42 @@
     </div>
 
     <div class="tabs no-print">
-      <button type="button" class="tab-btn active" data-tab="apply">📝 원서 접수</button>
+      <button type="button" class="tab-btn active" data-tab="apply">📝 원서 접수 마감</button>
       <button type="button" class="tab-btn" data-tab="rates">📊 경쟁률 조회</button>
       <button type="button" class="tab-btn" data-tab="find">🔍 수험번호 찾기</button>
+      <button type="button" class="tab-btn" data-tab="results">🎓 합격자 조회</button>
     </div>
 
     <div class="content">
       <!-- ==================== 1. 원서 접수 탭 ==================== -->
       <div id="tab-apply" class="tab-panel active">
+        <div class="notice-box" role="status" style="display:block; margin-bottom:18px; padding:16px; border:1px solid #e0a0a0; border-radius:10px; background:#fff5f5; color:#9b1c1c; font-weight:700; text-align:center;">
+          원서 접수가 마감되었습니다.
+        </div>
         <form id="apply-form">
           <div class="form-group">
             <label for="apply-name">지원자 성명 <span class="required-mark">*</span></label>
-            <input type="text" id="apply-name" name="name" placeholder="예: 홍길동" required />
+            <input type="text" id="apply-name" name="name" disabled placeholder="예: 홍길동" required />
           </div>
 
           <div class="form-group">
             <label for="apply-birth">생년월일 (6자리) <span class="required-mark">*</span></label>
-            <input type="text" id="apply-birth" name="birthDate" placeholder="예: 080505" maxlength="6" inputmode="numeric" required />
+            <input type="text" id="apply-birth" name="birthDate" disabled placeholder="예: 080505" maxlength="6" inputmode="numeric" required />
           </div>
 
           <div class="form-group">
             <label for="apply-phone">전화번호 <span class="required-mark">*</span></label>
-            <input type="tel" id="apply-phone" name="phone" placeholder="예: 010-1234-5678" maxlength="13" inputmode="tel" required />
+            <input type="tel" id="apply-phone" name="phone" disabled placeholder="예: 010-1234-5678" maxlength="13" inputmode="tel" required />
           </div>
 
           <div class="form-group">
             <label for="apply-type">지원 전형 <span class="required-mark">*</span></label>
-            <input type="text" id="apply-type" name="admissionType" value="특기자 전형" readonly />
+            <input type="text" id="apply-type" name="admissionType" disabled value="특기자 전형" readonly />
           </div>
 
           <div class="form-group">
             <label for="apply-position">모집단위 (포지션) <span class="required-mark">*</span></label>
-            <select id="apply-position" name="position" required>
+            <select id="apply-position" name="position" required disabled>
               <option value="" disabled selected>포지션을 선택하세요</option>
               <option value="포인트가드">포인트가드</option>
               <option value="슈팅가드">슈팅가드</option>
@@ -486,55 +2019,16 @@
 
           <div class="form-group">
             <label for="apply-motto">지원 각오 한마디 (선택)</label>
-            <input type="text" id="apply-motto" name="motto" placeholder="예: 코트 위에서 최선을 다하겠습니다!" />
+            <input type="text" id="apply-motto" name="motto" disabled placeholder="예: 코트 위에서 최선을 다하겠습니다!" />
           </div>
 
-          <button type="submit" id="submit-btn" class="btn-primary">원서 접수 완료 및 수험표 발급</button>
+          <button type="submit" id="submit-btn" class="btn-primary" disabled aria-disabled="true">원서 접수 마감</button>
           <p id="form-error" class="error-msg"></p>
         </form>
 
-        <!-- 발급된 수험표 -->
-        <div id="ticket-box" class="ticket-box">
-          <div class="ticket-card">
-            <div class="ticket-title">🎫 2027학년도 DBTech 수험표</div>
-            <p style="font-size: 13px; color: #137333; font-weight: 700; margin-bottom: 10px;">
-              특기자 전형 원서 접수가 정상적으로 완료되었습니다!
-            </p>
-            <table class="info-table">
-              <tr>
-                <th>수험번호</th>
-                <td id="tkt-id" style="font-weight: 800; color: #002c6a; font-size: 16px;"></td>
-              </tr>
-              <tr>
-                <th>성명</th>
-                <td id="tkt-name"></td>
-              </tr>
-              <tr>
-                <th>생년월일</th>
-                <td id="tkt-birth"></td>
-              </tr>
-              <tr>
-                <th>전화번호</th>
-                <td id="tkt-phone"></td>
-              </tr>
-              <tr>
-                <th>지원 전형</th>
-                <td id="tkt-type"></td>
-              </tr>
-              <tr>
-                <th>모집단위</th>
-                <td id="tkt-position" style="font-weight: 700;"></td>
-              </tr>
-              <tr>
-                <th>접수 일시</th>
-                <td id="tkt-date" style="font-size: 12px; color: #555;"></td>
-              </tr>
-            </table>
-            <p style="font-size: 12px; color: #666;">※ 수험번호를 잊어버렸다면 [수험번호 찾기] 탭에서 다시 조회할 수 있습니다.</p>
-          </div>
-
-          <button type="button" id="print-btn" class="btn-primary no-print">수험표 인쇄 / PDF 저장</button>
-          <button type="button" id="new-apply-btn" class="btn-secondary no-print">새 원서 접수하기</button>
+        <div class="notice-box" role="status" style="display:block; margin-top:22px; padding:22px; border:1px solid #e0a0a0; border-radius:10px; background:#fff5f5; color:#9b1c1c; text-align:center;">
+          <strong style="font-size:18px;">2027학년도 DBTech 특기자 전형 원서 접수 마감</strong>
+          <p style="margin:10px 0 0;">접수 기간이 종료되었습니다. 합격자 조회 탭에서 결과를 확인해 주세요.</p>
         </div>
       </div>
 
@@ -595,7 +2089,256 @@
 
         <div id="found-list" class="found-list"></div>
       </div>
+
+      <!-- ==================== 4. 합격자 조회 탭 (서울대 스타일 + 전체화면 워크아웃 연동) ==================== -->
+      <div id="tab-results" class="tab-panel">
+        <div class="snu-wrap">
+          <div class="snu-top-utility no-print">
+            <button type="button" id="snu-home-btn" class="snu-util-btn">▶ HOME</button>
+          </div>
+
+          <div class="snu-header">
+            <div class="snu-brand">
+              <svg width="40" height="40" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-label="DBTech 엠블럼">
+                <path d="M40 4 L72 14 V38 C72 57 57 70 40 76 C23 70 8 57 8 38 V14 Z" fill="#0b1f47" stroke="#e2b95b" stroke-width="2.5" stroke-linejoin="round" />
+                <text x="40" y="25.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" letter-spacing="0.8">DBT</text>
+                <circle cx="40" cy="46" r="15" fill="#f58220" stroke="#ffffff" stroke-width="1.6" />
+                <path d="M40 31 V61 M25 46 H55" stroke="#ffffff" stroke-width="1.4" />
+                <path d="M29.5 35.5 C34 41 34 51 29.5 56.5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" />
+                <path d="M50.5 35.5 C46 41 46 51 50.5 56.5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <div>
+                <div class="snu-brand-ko">DBTech 동신농구공과대학</div>
+                <div class="snu-brand-en">DONGSHIN BASKETBALL TECH</div>
+              </div>
+            </div>
+            <div class="snu-header-title">2027학년도 특기자 전형 합격자 발표</div>
+          </div>
+
+          <div class="snu-body">
+            <!-- 조회 입력 화면 -->
+            <div id="snu-lookup-view">
+              <div class="snu-lookup-box">
+                <div class="snu-lookup-head">
+                  <h2>합격자 조회 (Applicant Verification)</h2>
+                  <p>지원자의 성명, 생년월일(6자리), 수험번호(8자리)를 입력하면 전체화면 워크아웃 연출과 함께 합격 여부를 확인할 수 있습니다.</p>
+                </div>
+                <form id="snu-lookup-form">
+                  <table class="snu-lookup-table">
+                    <tr>
+                      <th><label for="snu-inp-name">성명</label></th>
+                      <td><input type="text" id="snu-inp-name" placeholder="예: 홍길동" required /></td>
+                    </tr>
+                    <tr>
+                      <th><label for="snu-inp-birth">생년월일 (6자리)</label></th>
+                      <td><input type="text" id="snu-inp-birth" placeholder="예: 090907" maxlength="6" inputmode="numeric" required /></td>
+                    </tr>
+                    <tr>
+                      <th><label for="snu-inp-exam-id">수험번호 (8자리)</label></th>
+                      <td><input type="text" id="snu-inp-exam-id" placeholder="예: 20270001" maxlength="8" inputmode="numeric" required /></td>
+                    </tr>
+                  </table>
+                  <div class="snu-lookup-actions">
+                    <button type="submit" id="snu-lookup-btn" class="btn-snu-portal">합격 여부 조회(Confirm)</button>
+                    <p id="snu-lookup-error" class="error-msg"></p>
+                  </div>
+                </form>
+              </div>
+              <div class="snu-lookup-guide">
+                • 선발 기준: 포지션 구분 없이 <strong>실기평가 전체 합산 총점(600점 만점)</strong> 순위<br />
+                • 선발 인원: 최초 합격 <strong>4명</strong> / 예비 합격 <strong>4명</strong> (예비 1번 ~ 예비 4번)<br />
+                • 조회 즉시 전체화면으로 <strong>DBTech 결과 카드</strong>가 나타나며, 카드를 클릭하면 워크아웃이 시작됩니다.
+              </div>
+            </div>
+
+            <!-- 결과 발표 화면 (공식 결과표 + 전체화면 워크아웃 다시 보기) -->
+            <div id="snu-result-view" class="snu-result-wrap">
+              <div class="snu-print-title" id="snu-print-title">합 격 통 지 서</div>
+
+              <div class="snu-result-top no-print">
+                <div class="snu-logout-warn">자료조회 후에는 반드시 Logout 하시기 바랍니다.</div>
+                <div class="snu-result-actions-inline">
+                  <button type="button" id="reopenWalkoutBtn" class="btn-reopen-walkout">🎬 카드깡 전체화면 다시 보기</button>
+                  <button type="button" id="snu-logout-btn" class="btn-snu-logout">로그아웃(Logout)</button>
+                </div>
+              </div>
+
+              <!-- 공식 결과 테이블 -->
+              <div id="snu-official-details">
+                <table class="snu-official-table">
+                  <tr>
+                    <th>수험번호</th>
+                    <td id="snu-res-exam-id" class="has-right-border" style="font-weight: 700;"></td>
+                    <th>생년월일</th>
+                    <td id="snu-res-birth"></td>
+                  </tr>
+                  <tr>
+                    <th>성명</th>
+                    <td id="snu-res-name" class="has-right-border" style="font-weight: 700;"></td>
+                    <th>합불사항</th>
+                    <td id="snu-res-status-ko"></td>
+                  </tr>
+                  <tr>
+                    <th>전형</th>
+                    <td id="snu-res-type" class="has-right-border"></td>
+                    <th>합불사항(영문)</th>
+                    <td id="snu-res-status-en" style="font-weight: 700;"></td>
+                  </tr>
+                  <tr>
+                    <th>모집단위</th>
+                    <td id="snu-res-position-ko" colspan="3" style="font-weight: 700;"></td>
+                  </tr>
+                  <tr>
+                    <th>모집단위(영문)</th>
+                    <td id="snu-res-position-en" colspan="3"></td>
+                  </tr>
+                  <tr>
+                    <th>실기평가 합산</th>
+                    <td id="snu-res-total-summary" class="has-right-border" style="font-weight: 700; color: #0b2c68;"></td>
+                    <th>수험번호</th>
+                    <td id="snu-res-student-id" style="font-weight: 700;"></td>
+                  </tr>
+                </table>
+
+                <div id="snu-score-section">
+                  <div class="snu-sub-title">
+                    <strong>■ 실기평가 세부 성적</strong>
+                    <span>(항목별 100점 / 총점 600점 만점)</span>
+                  </div>
+
+                  <div class="snu-score-table-wrap">
+                    <table class="snu-score-table">
+                      <thead>
+                        <tr>
+                          <th>슈팅<br />(Shooting)</th>
+                          <th>피지컬<br />(Physical)</th>
+                          <th>드리블<br />(Playmaking)</th>
+                          <th>수비<br />(Defense)</th>
+                          <th>경기운영<br />(Basketball IQ)</th>
+                          <th>운동능력<br />(Athleticism)</th>
+                          <th>총점</th>
+                          <th>평균</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td id="snu-sc-shooting">-</td>
+                          <td id="snu-sc-physical">-</td>
+                          <td id="snu-sc-playmaking">-</td>
+                          <td id="snu-sc-defense">-</td>
+                          <td id="snu-sc-iq">-</td>
+                          <td id="snu-sc-athleticism">-</td>
+                          <td id="snu-sc-total" class="total-cell">-</td>
+                          <td id="snu-sc-avg" class="total-cell">-</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div id="snu-res-guide" class="snu-notice-box"></div>
+
+                <div class="snu-print-stamp">
+                  위와 같이 2027학년도 DBTech 특기자 전형 결과를 통지합니다.<br />
+                  <span style="font-size: 14px; font-weight: 400;">2026년 12월 1일</span><br />
+                  <span style="font-size: 19px; letter-spacing: 3px;">동신농구공과대학 입학처장</span>
+                </div>
+
+                <div class="snu-print-wrap no-print">
+                  <button type="button" id="snu-print-btn" class="btn-snu-portal">합격증 출력(Print)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
+
+  <!-- ==================== 전체화면 BC 워크아웃 오버레이 ==================== -->
+  <div class="walkout-overlay no-print" id="walkoutOverlay" role="dialog" aria-modal="true" aria-label="합격자 발표 워크아웃">
+    <section class="walkout-stage" id="walkoutStage">
+      <div class="wo-top-bar">
+        <button type="button" class="wo-top-btn" id="woSoundToggleBtn">🔊 효과음 ON</button>
+        <button type="button" class="wo-top-btn" id="woTopCloseBtn">✕ 결과표 보기</button>
+      </div>
+
+      <canvas id="fxCanvas"></canvas>
+      <div class="flash-overlay" id="flashOverlay"></div>
+
+      <!-- 0) DBTech 카드 대기 화면 (클릭해야 시작) -->
+      <div class="pack-wait-scene" id="packWaitScene">
+        <div class="pack-spotlight"></div>
+
+        <div class="pack-float-wrap" id="dbtechPackBtn" role="button" tabindex="0" aria-label="DBTech 결과 카드 열기">
+          <div class="pack-card-outer">
+            <div class="fc-shield-card tier-dbtech-pack">
+              <div class="card-aurora-shimmer"></div>
+              <div class="pack-top-sub">2027 SPECIAL ADMISSION</div>
+
+              <div class="pack-center-emblem">
+                <svg width="88" height="88" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M40 4 L72 14 V38 C72 57 57 70 40 76 C23 70 8 57 8 38 V14 Z" fill="#002c6a" stroke="#fde047" stroke-width="3" stroke-linejoin="round" />
+                  <text x="40" y="25.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900" letter-spacing="0.8">DBT</text>
+                  <circle cx="40" cy="46" r="15" fill="#f58220" stroke="#ffffff" stroke-width="1.6" />
+                  <path d="M40 31 V61 M25 46 H55" stroke="#ffffff" stroke-width="1.4" />
+                  <path d="M29.5 35.5 C34 41 34 51 29.5 56.5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" />
+                  <path d="M50.5 35.5 C46 41 46 51 50.5 56.5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" />
+                </svg>
+                <div class="pack-title-main">DBTech</div>
+                <div class="pack-title-ko">동신농구공과대학 특기자 전형</div>
+              </div>
+
+              <div class="pack-open-pill">OPEN RESULT</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pack-tap-hint">👆 DBTech 카드를 클릭하면 결과가 공개됩니다!</div>
+      </div>
+
+      <!-- 1) 3D 네온 터널 -->
+      <div class="tunnel-scene" id="tunnelScene">
+        <div class="tunnel-ceiling"></div>
+        <div class="tunnel-wall tunnel-wall-left">DDSHS</div>
+        <div class="tunnel-wall tunnel-wall-right">2027 BC</div>
+        <div class="tunnel-floor">
+          <div class="floor-line left"></div>
+          <div class="floor-line right"></div>
+        </div>
+        <div class="tunnel-gate-ring"></div>
+        <div class="tunnel-gate-ring" style="animation-delay: 0.85s;"></div>
+        <div class="tunnel-door">
+          <div class="tunnel-emerge" id="tunnelEmerge"></div>
+        </div>
+      </div>
+
+      <!-- 2) 포디움 워크아웃 스테이지 -->
+      <div class="podium-scene" id="podiumScene">
+        <div class="stadium-led-bg">
+          <div class="led-wing left"></div>
+          <div class="led-wing right"></div>
+        </div>
+        <div class="stadium-beams"></div>
+        <div class="stage-halo"></div>
+
+        <div id="statusTopBanner"></div>
+        <div class="podium-trio" id="podiumTrio"></div>
+
+        <div class="podium-stairs">
+          <div class="stair-top"></div>
+          <div class="stair-steps"></div>
+        </div>
+      </div>
+
+      <button type="button" class="skip-btn" id="skipBtn">연출 스킵 ⏭</button>
+
+      <div class="walkout-controls" id="walkoutControls">
+        <button type="button" class="btn-wo-flip" id="woFlipBtn">카드 뒤집기 (능력치) ↻</button>
+        <button type="button" class="btn-wo-replay" id="woReplayBtn">다시 뽑기 🎬</button>
+        <button type="button" class="btn-wo-official" id="woOfficialBtn">📄 공식 결과표 보기</button>
+      </div>
+    </section>
   </div>
 
   <!-- Firebase Modular SDK (v13.4.0 CDN) -->
@@ -608,489 +2351,7 @@
       getDoc,
       getDocs,
       query,
-      where,
-      runTransaction,
-      serverTimestamp
+      where
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-    // ==========================================
-    // 1. Firebase 설정
-    // ==========================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyD5MWXmm922YQqHdMOswEnpePpGdN0xkag",
-      authDomain: "dream-univ-portal.firebaseapp.com",
-      projectId: "dream-univ-portal",
-      storageBucket: "dream-univ-portal.firebasestorage.app",
-      messagingSenderId: "337171704927",
-      appId: "1:337171704927:web:f05d6406f04694c8773fea"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    const TOTAL_QUOTA = 4;
-    const POSITIONS = ["포인트가드", "슈팅가드", "스몰포워드", "파워 포워드", "센터"];
-
-    // ==========================================
-    // 2. Firebase Firestore 연동 서비스
-    // ==========================================
-    const FirebaseService = {
-      async submitApplication(payload) {
-        const statsRef = doc(db, "stats", "competition");
-        const newAppRef = doc(collection(db, "applications"));
-        const submittedAtText = new Date().toLocaleString("ko-KR");
-
-        const result = await runTransaction(db, async (transaction) => {
-          const statsSnap = await transaction.get(statsRef);
-
-          let lastSeq = 20270000;
-          let counts = {
-            "포인트가드": 0,
-            "슈팅가드": 0,
-            "스몰포워드": 0,
-            "파워 포워드": 0,
-            "센터": 0
-          };
-          let currentTotal = 0;
-
-          if (statsSnap.exists()) {
-            const data = statsSnap.data();
-            lastSeq = data.lastSeq || 20270000;
-            counts = { ...counts, ...(data.counts || {}) };
-            currentTotal =
-              typeof data.totalApplicants === "number"
-                ? data.totalApplicants
-                : Object.values(counts).reduce((sum, n) => sum + (n || 0), 0);
-          }
-
-          const nextSeq = lastSeq + 1;
-          const examId = String(nextSeq);
-          counts[payload.position] = (counts[payload.position] || 0) + 1;
-          const totalApplicants = currentTotal + 1;
-
-          transaction.set(statsRef, {
-            lastSeq: nextSeq,
-            totalApplicants,
-            counts,
-            updatedAt: serverTimestamp()
-          });
-
-          transaction.set(newAppRef, {
-            examId,
-            name: payload.name,
-            birthDate: payload.birthDate,
-            phone: payload.phone,
-            admissionType: payload.admissionType,
-            position: payload.position,
-            motto: payload.motto,
-            submittedAtText,
-            createdAt: serverTimestamp()
-          });
-
-          return {
-            examId,
-            submittedAtText,
-            ...payload
-          };
-        });
-
-        return result;
-      },
-
-      async getCompetitionRates() {
-        const statsRef = doc(db, "stats", "competition");
-        const statsSnap = await getDoc(statsRef);
-
-        let counts = {};
-        let totalApplicants = 0;
-        let updatedAtText = "아직 접수된 내역이 없습니다.";
-
-        if (statsSnap.exists()) {
-          const data = statsSnap.data();
-          counts = data.counts || {};
-          totalApplicants =
-            typeof data.totalApplicants === "number"
-              ? data.totalApplicants
-              : Object.values(counts).reduce((sum, n) => sum + (n || 0), 0);
-
-          if (data.updatedAt && typeof data.updatedAt.toDate === "function") {
-            updatedAtText = data.updatedAt.toDate().toLocaleString("ko-KR");
-          } else {
-            updatedAtText = new Date().toLocaleString("ko-KR");
-          }
-        }
-
-        const positions = POSITIONS.map((pos) => ({
-          position: pos,
-          applicants: counts[pos] || 0
-        }));
-
-        return {
-          quota: TOTAL_QUOTA,
-          totalApplicants,
-          updatedAt: updatedAtText,
-          positions
-        };
-      },
-
-      async findExamId({ name, birthDate }) {
-        const q = query(
-          collection(db, "applications"),
-          where("name", "==", name),
-          where("birthDate", "==", birthDate)
-        );
-
-        const querySnap = await getDocs(q);
-        const matches = querySnap.docs.map((d) => d.data());
-        matches.sort((a, b) => String(a.examId).localeCompare(String(b.examId)));
-        return matches;
-      }
-    };
-
-    // ==========================================
-    // 3. 효과음 엔진 (Web Audio API)
-    // ==========================================
-    const SoundFX = {
-      ctx: null,
-      enabled: true,
-
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
-        }
-        if (this.ctx && this.ctx.state === "suspended") {
-          this.ctx.resume();
-        }
-      },
-
-      tone(freq, type, startOffset, duration, vol = 0.15) {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-
-        const now = this.ctx.currentTime + startOffset;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + duration);
-      },
-
-      click() {
-        this.tone(750, "sine", 0, 0.06, 0.08);
-      },
-
-      error() {
-        this.tone(180, "sawtooth", 0, 0.12, 0.12);
-        this.tone(140, "sawtooth", 0.14, 0.18, 0.12);
-      },
-
-      stamp() {
-        this.tone(120, "triangle", 0, 0.12, 0.25);
-        this.tone(523.25, "sine", 0.1, 0.15, 0.15);
-        this.tone(783.99, "sine", 0.2, 0.35, 0.18);
-      },
-
-      found() {
-        this.tone(587.33, "sine", 0, 0.12, 0.14);
-        this.tone(880.0, "sine", 0.11, 0.25, 0.16);
-      }
-    };
-
-    document.getElementById("sound-toggle").addEventListener("click", function () {
-      SoundFX.enabled = !SoundFX.enabled;
-      this.textContent = SoundFX.enabled ? "🔊 효과음 ON" : "🔇 효과음 OFF";
-      if (SoundFX.enabled) SoundFX.click();
-    });
-
-    // ==========================================
-    // 4. 탭 전환 로직
-    // ==========================================
-    const tabButtons = document.querySelectorAll(".tab-btn");
-    const tabPanels = document.querySelectorAll(".tab-panel");
-
-    function switchTab(tabName) {
-      tabButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
-      tabPanels.forEach((panel) => panel.classList.toggle("active", panel.id === `tab-${tabName}`));
-      if (tabName === "rates") {
-        loadCompetitionRates();
-      }
-    }
-
-    tabButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        SoundFX.click();
-        switchTab(btn.dataset.tab);
-      });
-    });
-
-    // ==========================================
-    // 5. 입력값 자동 포맷팅 (생년월일, 전화번호)
-    // ==========================================
-    function bindNumeric6(el) {
-      el.addEventListener("input", function () {
-        this.value = this.value.replace(/[^0-9]/g, "").slice(0, 6);
-      });
-    }
-
-    const birthInput = document.getElementById("apply-birth");
-    const findBirthInput = document.getElementById("find-birth");
-    bindNumeric6(birthInput);
-    bindNumeric6(findBirthInput);
-
-    const phoneInput = document.getElementById("apply-phone");
-    phoneInput.addEventListener("input", function () {
-      const nums = this.value.replace(/[^0-9]/g, "").slice(0, 11);
-      if (nums.length <= 3) {
-        this.value = nums;
-      } else if (nums.length <= 7) {
-        this.value = `${nums.slice(0, 3)}-${nums.slice(3)}`;
-      } else if (nums.length <= 10) {
-        this.value = `${nums.slice(0, 3)}-${nums.slice(3, 6)}-${nums.slice(6)}`;
-      } else {
-        this.value = `${nums.slice(0, 3)}-${nums.slice(3, 7)}-${nums.slice(7)}`;
-      }
-    });
-
-    // ==========================================
-    // 6. 원서 접수 이벤트 처리
-    // ==========================================
-    const applyForm = document.getElementById("apply-form");
-    const ticketBox = document.getElementById("ticket-box");
-    const submitBtn = document.getElementById("submit-btn");
-    const formError = document.getElementById("form-error");
-
-    function showApplyError(msg) {
-      formError.textContent = msg;
-      formError.style.display = "block";
-      SoundFX.error();
-    }
-
-    applyForm.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      formError.style.display = "none";
-
-      const name = document.getElementById("apply-name").value.trim();
-      const birthDate = birthInput.value.trim();
-      const phone = phoneInput.value.trim();
-      const admissionType = document.getElementById("apply-type").value.trim();
-      const position = document.getElementById("apply-position").value;
-      const motto = document.getElementById("apply-motto").value.trim();
-
-      if (!/^\d{6}$/.test(birthDate)) {
-        showApplyError("생년월일은 숫자 6자리로 정확히 입력해 주세요. (예: 080505)");
-        birthInput.focus();
-        return;
-      }
-
-      const rawPhone = phone.replace(/[^0-9]/g, "");
-      if (rawPhone.length < 10 || rawPhone.length > 11) {
-        showApplyError("전화번호 10~11자리를 정확히 입력해 주세요. (예: 010-1234-5678)");
-        phoneInput.focus();
-        return;
-      }
-
-      if (!position) {
-        showApplyError("모집단위(포지션)를 선택해 주세요.");
-        return;
-      }
-
-      const payload = { name, birthDate, phone, admissionType, position, motto };
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "서버에 접수 중...";
-      SoundFX.click();
-
-      try {
-        const result = await FirebaseService.submitApplication(payload);
-
-        document.getElementById("tkt-id").textContent = result.examId;
-        document.getElementById("tkt-name").textContent = result.name;
-        document.getElementById("tkt-birth").textContent = result.birthDate;
-        document.getElementById("tkt-phone").textContent = result.phone;
-        document.getElementById("tkt-type").textContent = result.admissionType;
-        document.getElementById("tkt-position").textContent = result.position;
-        document.getElementById("tkt-date").textContent = result.submittedAtText;
-
-        applyForm.style.display = "none";
-        ticketBox.style.display = "block";
-        SoundFX.stamp();
-      } catch (err) {
-        console.error(err);
-        showApplyError(err.message || "접수 중 오류가 발생했습니다.");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "원서 접수 완료 및 수험표 발급";
-      }
-    });
-
-    document.getElementById("print-btn").addEventListener("click", () => window.print());
-    document.getElementById("new-apply-btn").addEventListener("click", () => {
-      SoundFX.click();
-      applyForm.reset();
-      formError.style.display = "none";
-      ticketBox.style.display = "none";
-      applyForm.style.display = "block";
-    });
-
-    // ==========================================
-    // 7. 경쟁률 조회 이벤트 처리 (전체 4명 기준, 바 없음)
-    // ==========================================
-    const refreshRatesBtn = document.getElementById("refresh-rates-btn");
-    const ratesError = document.getElementById("rates-error");
-
-    async function loadCompetitionRates() {
-      ratesError.style.display = "none";
-      refreshRatesBtn.disabled = true;
-      refreshRatesBtn.textContent = "불러오는 중...";
-
-      try {
-        const data = await FirebaseService.getCompetitionRates();
-        const ratio = data.quota > 0 ? data.totalApplicants / data.quota : 0;
-        const rateText = `${ratio.toFixed(2)} : 1`;
-
-        document.getElementById("hero-rate-value").textContent = rateText;
-        document.getElementById("total-quota").textContent = `${data.quota}명`;
-        document.getElementById("total-applicants").textContent = `${data.totalApplicants}명`;
-        document.getElementById("total-rate").textContent = rateText;
-        document.getElementById("rate-updated-at").textContent = `기준 일시: ${data.updatedAt}`;
-
-        const tbody = document.getElementById("rate-tbody");
-        tbody.innerHTML = "";
-
-        data.positions.forEach((row) => {
-          const tr = document.createElement("tr");
-
-          const tdPos = document.createElement("td");
-          tdPos.textContent = row.position;
-
-          const tdApp = document.createElement("td");
-          tdApp.textContent = `${row.applicants}명`;
-
-          tr.appendChild(tdPos);
-          tr.appendChild(tdApp);
-          tbody.appendChild(tr);
-        });
-      } catch (err) {
-        console.error(err);
-        ratesError.textContent = err.message || "경쟁률을 불러오지 못했습니다.";
-        ratesError.style.display = "block";
-        SoundFX.error();
-      } finally {
-        refreshRatesBtn.disabled = false;
-        refreshRatesBtn.textContent = "🔄 실시간 경쟁률 새로고침";
-      }
-    }
-
-    refreshRatesBtn.addEventListener("click", () => {
-      SoundFX.click();
-      loadCompetitionRates();
-    });
-
-    // ==========================================
-    // 8. 수험번호 찾기 이벤트 처리
-    // ==========================================
-    const findForm = document.getElementById("find-form");
-    const findBtn = document.getElementById("find-btn");
-    const findError = document.getElementById("find-error");
-    const foundList = document.getElementById("found-list");
-
-    findForm.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      findError.style.display = "none";
-      foundList.style.display = "none";
-      foundList.innerHTML = "";
-
-      const name = document.getElementById("find-name").value.trim();
-      const birthDate = findBirthInput.value.trim();
-
-      if (!/^\d{6}$/.test(birthDate)) {
-        findError.textContent = "생년월일은 숫자 6자리로 입력해 주세요. (예: 080505)";
-        findError.style.display = "block";
-        SoundFX.error();
-        findBirthInput.focus();
-        return;
-      }
-
-      findBtn.disabled = true;
-      findBtn.textContent = "조회 중...";
-      SoundFX.click();
-
-      try {
-        const matches = await FirebaseService.findExamId({ name, birthDate });
-
-        if (matches.length === 0) {
-          findError.textContent = "입력하신 이름 및 생년월일과 일치하는 접수 내역이 없습니다.";
-          findError.style.display = "block";
-          SoundFX.error();
-          return;
-        }
-
-        matches.forEach((item) => {
-          const card = document.createElement("div");
-          card.className = "found-item";
-
-          const top = document.createElement("div");
-          top.className = "found-top";
-
-          const idEl = document.createElement("span");
-          idEl.className = "found-exam-id";
-          idEl.textContent = `수험번호: ${item.examId}`;
-
-          const copyBtn = document.createElement("button");
-          copyBtn.type = "button";
-          copyBtn.className = "btn-copy";
-          copyBtn.textContent = "복사";
-          copyBtn.addEventListener("click", () => {
-            SoundFX.click();
-            if (navigator.clipboard) {
-              navigator.clipboard.writeText(item.examId);
-              copyBtn.textContent = "복사됨!";
-              setTimeout(() => (copyBtn.textContent = "복사"), 1500);
-            }
-          });
-
-          top.appendChild(idEl);
-          top.appendChild(copyBtn);
-
-          const meta = document.createElement("div");
-          meta.className = "found-meta";
-          meta.textContent = `성명: ${item.name} (${item.birthDate}) · 전형: ${item.admissionType} · 모집단위: ${item.position}`;
-
-          const timeEl = document.createElement("div");
-          timeEl.className = "found-meta";
-          timeEl.style.fontSize = "12px";
-          timeEl.style.color = "#777";
-          timeEl.textContent = `접수 일시: ${item.submittedAtText || "-"}`;
-
-          card.appendChild(top);
-          card.appendChild(meta);
-          card.appendChild(timeEl);
-          foundList.appendChild(card);
-        });
-
-        foundList.style.display = "block";
-        SoundFX.found();
-      } catch (err) {
-        console.error(err);
-        findError.textContent = err.message || "조회 중 오류가 발생했습니다.";
-        findError.style.display = "block";
-        SoundFX.error();
-      } finally {
-        findBtn.disabled = false;
-        findBtn.textContent = "수험번호 조회하기";
-      }
-    });
-  </script>
-</body>
-</html>
+    // ========
