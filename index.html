@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -2354,4 +2355,1671 @@
       where
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-    // ========
+    // ==========================================
+    // 1. Firebase 설정
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD5MWXmm922YQqHdMOswEnpePpGdN0xkag",
+      authDomain: "dream-univ-portal.firebaseapp.com",
+      projectId: "dream-univ-portal",
+      storageBucket: "dream-univ-portal.firebasestorage.app",
+      messagingSenderId: "337171704927",
+      appId: "1:337171704927:web:f05d6406f04694c8773fea"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const TOTAL_QUOTA = 4;
+    const FIRST_PASS_QUOTA = 4;
+    const WAITLIST_QUOTA = 4;
+    const POSITIONS = ["포인트가드", "슈팅가드", "스몰포워드", "파워 포워드", "센터"];
+
+    const POSITION_EN_MAP = {
+      "포인트가드": "Point Guard",
+      "슈팅가드": "Shooting Guard",
+      "스몰포워드": "Small Forward",
+      "파워 포워드": "Power Forward",
+      "센터": "Center"
+    };
+
+    const POSITION_SHORT_MAP = {
+      "포인트가드": "PG",
+      "슈팅가드": "SG",
+      "스몰포워드": "SF",
+      "파워 포워드": "PF",
+      "센터": "C"
+    };
+
+    // ==========================================
+    // 2. 실기평가 점수 & 합불 산정 데이터 (최초합 4명 / 예비 4명)
+    //    학년 규칙: 불합격자 3학년 / 박창준 1학년 / 나머지 2학년
+    // ==========================================
+    const RAW_EVALUATIONS = [
+      {
+        examId: "20270015",
+        name: "임주원",
+        grade: "2학년",
+        birthDate: "091112",
+        admissionType: "특기자 전형",
+        position: "포인트가드",
+        ovr: 80,
+        scores: { shooting: 75, physical: 82, playmaking: 75, defense: 81, iq: 90, athleticism: 77 }
+      },
+      {
+        examId: "20270014",
+        name: "박겸구",
+        grade: "2학년",
+        birthDate: "090404",
+        admissionType: "특기자 전형",
+        position: "스몰포워드",
+        ovr: 74,
+        scores: { shooting: 56, physical: 87, playmaking: 72, defense: 77, iq: 70, athleticism: 82 }
+      },
+      {
+        examId: "20270013",
+        name: "전유찬",
+        grade: "2학년",
+        birthDate: "090905",
+        admissionType: "특기자 전형",
+        position: "슈팅가드",
+        ovr: 75,
+        scores: { shooting: 69, physical: 83, playmaking: 67, defense: 76, iq: 77, athleticism: 75 }
+      },
+      {
+        examId: "20270012",
+        name: "유진성",
+        grade: "2학년",
+        birthDate: "090728",
+        admissionType: "특기자 전형",
+        position: "스몰포워드",
+        ovr: 74,
+        scores: { shooting: 58, physical: 87, playmaking: 67, defense: 84, iq: 72, athleticism: 78 }
+      },
+      {
+        examId: "20270010",
+        name: "오승혁",
+        grade: "2학년",
+        birthDate: "091025",
+        admissionType: "특기자 전형",
+        position: "슈팅가드",
+        ovr: 85,
+        scores: { shooting: 99, physical: 84, playmaking: 81, defense: 82, iq: 82, athleticism: 81 }
+      },
+      {
+        examId: "20270003",
+        name: "강동인",
+        grade: "2학년",
+        birthDate: "090928",
+        admissionType: "특기자 전형",
+        position: "파워 포워드",
+        ovr: 80,
+        scores: { shooting: 70, physical: 90, playmaking: 69, defense: 88, iq: 78, athleticism: 87 }
+      },
+      {
+        examId: "20270002",
+        name: "황선율",
+        grade: "2학년",
+        birthDate: "090907",
+        admissionType: "특기자 전형",
+        position: "포인트가드",
+        ovr: 94,
+        scores: { shooting: 100, physical: 81, playmaking: 100, defense: 86, iq: 100, athleticism: 99 }
+      },
+      {
+        examId: "20270001",
+        name: "박창준",
+        grade: "1학년",
+        birthDate: "100621",
+        admissionType: "특기자 전형",
+        position: "포인트가드",
+        ovr: 76,
+        scores: { shooting: 74, physical: 76, playmaking: 73, defense: 77, iq: 77, athleticism: 76 }
+      }
+    ];
+
+    const EVALUATED_CANDIDATES = RAW_EVALUATIONS.map((c) => {
+      const s = c.scores;
+      const total = s.shooting + s.physical + s.playmaking + s.defense + s.iq + s.athleticism;
+      const avg = (total / 6).toFixed(1);
+      return { ...c, total, avg };
+    })
+      .sort((a, b) => b.total - a.total || a.examId.localeCompare(b.examId))
+      .map((c, idx) => {
+        const rank = idx + 1;
+        let status = "FAIL";
+        let waitlistNo = null;
+
+        if (rank <= FIRST_PASS_QUOTA) {
+          status = "PASS";
+        } else if (rank <= FIRST_PASS_QUOTA + WAITLIST_QUOTA) {
+          status = "WAITLIST";
+          waitlistNo = rank - FIRST_PASS_QUOTA;
+        }
+        return { ...c, rank, status, waitlistNo };
+      });
+
+    // ==========================================
+    // 3. Firebase Firestore 연동 서비스
+    // ==========================================
+    const FirebaseService = {
+      async getCompetitionRates() {
+        const statsRef = doc(db, "stats", "competition");
+        const statsSnap = await getDoc(statsRef);
+
+        let counts = {};
+        let totalApplicants = 0;
+        let updatedAtText = "아직 접수된 내역이 없습니다.";
+
+        if (statsSnap.exists()) {
+          const data = statsSnap.data();
+          counts = data.counts || {};
+          totalApplicants =
+            typeof data.totalApplicants === "number"
+              ? data.totalApplicants
+              : Object.values(counts).reduce((sum, n) => sum + (n || 0), 0);
+
+          if (data.updatedAt && typeof data.updatedAt.toDate === "function") {
+            updatedAtText = data.updatedAt.toDate().toLocaleString("ko-KR");
+          } else {
+            updatedAtText = new Date().toLocaleString("ko-KR");
+          }
+        }
+
+        const positions = POSITIONS.map((pos) => ({
+          position: pos,
+          applicants: counts[pos] || 0
+        }));
+
+        return {
+          quota: TOTAL_QUOTA,
+          totalApplicants,
+          updatedAt: updatedAtText,
+          positions
+        };
+      },
+
+      async findExamId({ name, birthDate }) {
+        const q = query(
+          collection(db, "applications"),
+          where("name", "==", name),
+          where("birthDate", "==", birthDate)
+        );
+
+        const querySnap = await getDocs(q);
+        const matches = querySnap.docs.map((d) => d.data());
+        matches.sort((a, b) => String(a.examId).localeCompare(String(b.examId)));
+        return matches;
+      },
+
+      async findServerApplicant({ name, birthDate, examId }) {
+        const q = query(
+          collection(db, "applications"),
+          where("examId", "==", examId)
+        );
+        const querySnap = await getDocs(q);
+        const docs = querySnap.docs.map((d) => d.data());
+        return docs.find(
+          (d) =>
+            String(d.name || "").trim() === name &&
+            String(d.birthDate || "").trim() === birthDate
+        ) || null;
+      }
+    };
+
+    // ==========================================
+    // 4. 통합 사운드 엔진 (Web Audio API)
+    // ==========================================
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      },
+
+      tone(freq, type, startOffset, duration, vol = 0.15) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + startOffset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+
+      click() {
+        this.tone(750, "sine", 0, 0.06, 0.08);
+      },
+
+      error() {
+        this.tone(180, "sawtooth", 0, 0.12, 0.12);
+        this.tone(140, "sawtooth", 0.14, 0.18, 0.12);
+      },
+
+      found() {
+        this.tone(587.33, "sine", 0, 0.12, 0.14);
+        this.tone(880.0, "sine", 0.11, 0.25, 0.16);
+      },
+
+      playPackOpen() {
+        this.tone(220, "triangle", 0, 0.12, 0.16);
+        this.tone(440, "sine", 0.05, 0.2, 0.18);
+      },
+
+      playRiser() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(68, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 7.0);
+        gain.gain.setValueAtTime(0.02, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 6.7);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 7.2);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 7.25);
+      },
+
+      playBoom() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.75);
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.82);
+      },
+
+      playHit(freq = 330) {
+        this.tone(freq, "triangle", 0, 0.38, 0.18);
+      },
+
+      playFanfare(ovr, status) {
+        if (status === "FAIL") {
+          this.tone(240, "sawtooth", 0.0, 0.22, 0.14);
+          this.tone(210, "sawtooth", 0.22, 0.22, 0.14);
+          this.tone(180, "sawtooth", 0.44, 0.22, 0.14);
+          this.tone(130, "sawtooth", 0.66, 0.55, 0.18);
+          return;
+        }
+        const notes =
+          ovr >= 90 ? [523.25, 659.25, 783.99, 1046.5] :
+          ovr >= 80 ? [440, 554.37, 659.25] :
+          [392, 493.88];
+        notes.forEach((f, idx) => setTimeout(() => this.playHit(f), idx * 140));
+      }
+    };
+
+    const headerSoundBtn = document.getElementById("sound-toggle");
+    const woSoundBtn = document.getElementById("woSoundToggleBtn");
+
+    function syncSoundButtons() {
+      const label = SoundFX.enabled ? "🔊 효과음 ON" : "🔇 효과음 OFF";
+      headerSoundBtn.textContent = label;
+      woSoundBtn.textContent = label;
+    }
+
+    function toggleSoundState() {
+      SoundFX.enabled = !SoundFX.enabled;
+      syncSoundButtons();
+      if (SoundFX.enabled) SoundFX.click();
+    }
+
+    headerSoundBtn.addEventListener("click", toggleSoundState);
+    woSoundBtn.addEventListener("click", toggleSoundState);
+
+    // ==========================================
+    // 5. 탭 전환 로직
+    // ==========================================
+    const mainContainer = document.getElementById("main-container");
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    function switchTab(tabName) {
+      tabButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
+      tabPanels.forEach((panel) => panel.classList.toggle("active", panel.id === `tab-${tabName}`));
+      mainContainer.classList.toggle("wide-mode", tabName === "results");
+      if (tabName === "rates") {
+        loadCompetitionRates();
+      }
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        SoundFX.click();
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    // ==========================================
+    // 6. 입력값 자동 포맷팅
+    // ==========================================
+    function bindNumeric(el, maxLen) {
+      el.addEventListener("input", function () {
+        this.value = this.value.replace(/[^0-9]/g, "").slice(0, maxLen);
+      });
+    }
+
+    const findBirthInput = document.getElementById("find-birth");
+    const snuBirthInput = document.getElementById("snu-inp-birth");
+    const snuExamIdInput = document.getElementById("snu-inp-exam-id");
+
+    bindNumeric(findBirthInput, 6);
+    bindNumeric(snuBirthInput, 6);
+    bindNumeric(snuExamIdInput, 8);
+
+    // ==========================================
+    // 7. 경쟁률 조회 이벤트 처리
+    // ==========================================
+    const refreshRatesBtn = document.getElementById("refresh-rates-btn");
+    const ratesError = document.getElementById("rates-error");
+
+    async function loadCompetitionRates() {
+      ratesError.style.display = "none";
+      refreshRatesBtn.disabled = true;
+      refreshRatesBtn.textContent = "불러오는 중...";
+
+      try {
+        const data = await FirebaseService.getCompetitionRates();
+        const ratio = data.quota > 0 ? data.totalApplicants / data.quota : 0;
+        const rateText = `${ratio.toFixed(2)} : 1`;
+
+        document.getElementById("hero-rate-value").textContent = rateText;
+        document.getElementById("total-quota").textContent = `${data.quota}명`;
+        document.getElementById("total-applicants").textContent = `${data.totalApplicants}명`;
+        document.getElementById("total-rate").textContent = rateText;
+        document.getElementById("rate-updated-at").textContent = `기준 일시: ${data.updatedAt}`;
+
+        const tbody = document.getElementById("rate-tbody");
+        tbody.innerHTML = "";
+
+        data.positions.forEach((row) => {
+          const tr = document.createElement("tr");
+
+          const tdPos = document.createElement("td");
+          tdPos.textContent = row.position;
+
+          const tdApp = document.createElement("td");
+          tdApp.textContent = `${row.applicants}명`;
+
+          tr.appendChild(tdPos);
+          tr.appendChild(tdApp);
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error(err);
+        ratesError.textContent = err.message || "경쟁률을 불러오지 못했습니다.";
+        ratesError.style.display = "block";
+        SoundFX.error();
+      } finally {
+        refreshRatesBtn.disabled = false;
+        refreshRatesBtn.textContent = "🔄 실시간 경쟁률 새로고침";
+      }
+    }
+
+    refreshRatesBtn.addEventListener("click", () => {
+      SoundFX.click();
+      loadCompetitionRates();
+    });
+
+    // ==========================================
+    // 8. 수험번호 찾기 이벤트 처리
+    // ==========================================
+    const findForm = document.getElementById("find-form");
+    const findBtn = document.getElementById("find-btn");
+    const findError = document.getElementById("find-error");
+    const foundList = document.getElementById("found-list");
+
+    findForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      findError.style.display = "none";
+      foundList.style.display = "none";
+      foundList.innerHTML = "";
+
+      const name = document.getElementById("find-name").value.trim();
+      const birthDate = findBirthInput.value.trim();
+
+      if (!/^\d{6}$/.test(birthDate)) {
+        findError.textContent = "생년월일은 숫자 6자리로 입력해 주세요. (예: 080505)";
+        findError.style.display = "block";
+        SoundFX.error();
+        findBirthInput.focus();
+        return;
+      }
+
+      findBtn.disabled = true;
+      findBtn.textContent = "조회 중...";
+      SoundFX.click();
+
+      try {
+        const matches = await FirebaseService.findExamId({ name, birthDate });
+
+        if (matches.length === 0) {
+          findError.textContent = "입력하신 이름 및 생년월일과 일치하는 접수 내역이 없습니다.";
+          findError.style.display = "block";
+          SoundFX.error();
+          return;
+        }
+
+        matches.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "found-item";
+
+          const top = document.createElement("div");
+          top.className = "found-top";
+
+          const idEl = document.createElement("span");
+          idEl.className = "found-exam-id";
+          idEl.textContent = `수험번호: ${item.examId}`;
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-copy";
+          copyBtn.textContent = "복사";
+          copyBtn.addEventListener("click", () => {
+            SoundFX.click();
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(item.examId);
+              copyBtn.textContent = "복사됨!";
+              setTimeout(() => (copyBtn.textContent = "복사"), 1500);
+            }
+          });
+
+          top.appendChild(idEl);
+          top.appendChild(copyBtn);
+
+          const meta = document.createElement("div");
+          meta.className = "found-meta";
+          meta.textContent = `성명: ${item.name} (${item.birthDate}) · 전형: ${item.admissionType} · 모집단위: ${item.position}`;
+
+          const timeEl = document.createElement("div");
+          timeEl.className = "found-meta";
+          timeEl.style.fontSize = "12px";
+          timeEl.style.color = "#777";
+          timeEl.textContent = `접수 일시: ${item.submittedAtText || "-"}`;
+
+          card.appendChild(top);
+          card.appendChild(meta);
+          card.appendChild(timeEl);
+          foundList.appendChild(card);
+        });
+
+        foundList.style.display = "block";
+        SoundFX.found();
+      } catch (err) {
+        console.error(err);
+        findError.textContent = err.message || "조회 중 오류가 발생했습니다.";
+        findError.style.display = "block";
+        SoundFX.error();
+      } finally {
+        findBtn.disabled = false;
+        findBtn.textContent = "수험번호 조회하기";
+      }
+    });
+
+    // ==========================================
+    // 9. BC 워크아웃 SVG & 테마 + 고성능 캔버스 파티클
+    // ==========================================
+    const KR_FLAG_ICON = `
+      <svg viewBox="0 0 36 24" width="100%" height="100%" style="border-radius:4px;">
+        <rect x="0" y="0" width="36" height="24" rx="3.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.6"/>
+        <g transform="translate(18,12) rotate(33.69)">
+          <path d="M-5.8,0 A5.8,5.8 0 0,1 5.8,0 A2.9,2.9 0 0,0 0,0 A2.9,2.9 0 0,1 -5.8,0 Z" fill="#cd2e3a"/>
+          <path d="M-5.8,0 A5.8,5.8 0 0,0 5.8,0 A2.9,2.9 0 0,0 0,0 A2.9,2.9 0 0,1 -5.8,0 Z" fill="#0047a0"/>
+        </g>
+        <g transform="translate(18,12) rotate(33.69)" fill="#111827">
+          <rect x="-11.3" y="-3" width="0.95" height="6"/>
+          <rect x="-9.8" y="-3" width="0.95" height="6"/>
+          <rect x="-8.3" y="-3" width="0.95" height="6"/>
+          <rect x="7.35" y="-3" width="0.95" height="2.65"/><rect x="7.35" y="0.35" width="0.95" height="2.65"/>
+          <rect x="8.85" y="-3" width="0.95" height="2.65"/><rect x="8.85" y="0.35" width="0.95" height="2.65"/>
+          <rect x="10.35" y="-3" width="0.95" height="2.65"/><rect x="10.35" y="0.35" width="0.95" height="2.65"/>
+        </g>
+        <g transform="translate(18,12) rotate(-33.69)" fill="#111827">
+          <rect x="-11.3" y="-3" width="0.95" height="6"/>
+          <rect x="-9.8" y="-3" width="0.95" height="2.65"/><rect x="-9.8" y="0.35" width="0.95" height="2.65"/>
+          <rect x="-8.3" y="-3" width="0.95" height="6"/>
+          <rect x="7.35" y="-3" width="0.95" height="2.65"/><rect x="7.35" y="0.35" width="0.95" height="2.65"/>
+          <rect x="8.85" y="-3" width="0.95" height="6"/>
+          <rect x="10.35" y="-3" width="0.95" height="2.65"/><rect x="10.35" y="0.35" width="0.95" height="2.65"/>
+        </g>
+      </svg>`;
+
+    function makeCrestSVG(label = "DBT", accent = "#fde047", isIcon = false, isFail = false) {
+      const fillBg = isIcon ? "#78350f" : isFail ? "#291002" : "#0f172a";
+      const innerFill = isIcon ? "#451a03" : isFail ? "#451a03" : "#1e293b";
+      return `
+        <svg viewBox="0 0 80 92" width="100%" height="100%">
+          <path d="M40 4 L74 16 L70 56 C67 74, 40 88, 40 88 C40 88, 13 74, 10 56 L6 16 Z"
+                fill="${fillBg}" stroke="${accent}" stroke-width="5"/>
+          <path d="M40 12 L66 21 L63 54 C60 68, 40 79, 40 79 C40 79, 20 68, 17 54 L14 21 Z"
+                fill="${innerFill}" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <text x="40" y="46" text-anchor="middle" fill="${accent}" font-size="22" font-weight="900" font-family="Pretendard, sans-serif">${label}</text>
+          <text x="40" y="64" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="900" font-family="Pretendard, sans-serif">DDSHS</text>
+        </svg>`;
+    }
+
+    function makePlayerSilhouetteSVG(uid, jerseyNo, bodyTop = "#1e293b", bodyBot = "#020617", rimColor = "#fde047") {
+      return `
+        <svg class="fc-silhouette-svg" viewBox="0 0 160 176" fill="none">
+          <defs>
+            <linearGradient id="silBody_${uid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${bodyTop}"/>
+              <stop offset="100%" stop-color="${bodyBot}"/>
+            </linearGradient>
+            <linearGradient id="silRim_${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+              <stop offset="50%" stop-color="${rimColor}" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.25"/>
+            </linearGradient>
+          </defs>
+
+          <path d="
+            M80 18
+            C91 18, 100 26, 100 39
+            C100 47, 97 56, 91 61
+            L91 71
+            C105 74, 122 83, 128 96
+            C135 112, 139 144, 141 176
+            L19 176
+            C21 144, 25 112, 32 96
+            C38 83, 55 74, 69 71
+            L69 61
+            C63 56, 60 47, 60 39
+            C60 26, 69 18, 80 18 Z
+          " fill="url(#silBody_${uid})" stroke="url(#silRim_${uid})" stroke-width="2.2"/>
+
+          <path d="M61 33 C68 29, 92 29, 99 33" stroke="${rimColor}" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+          <path d="M56 76 L80 107 L104 76" stroke="url(#silRim_${uid})" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+          <path d="M48 80 C44 103, 41 128, 41 156" stroke="${rimColor}" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+          <path d="M112 80 C116 103, 119 128, 119 156" stroke="${rimColor}" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+
+          <text x="80" y="142" text-anchor="middle" fill="${rimColor}" opacity="0.48" font-size="26" font-weight="900" font-family="Pretendard, sans-serif">${jerseyNo}</text>
+        </svg>`;
+    }
+
+    const THEMES = {
+      icon: {
+        tier: "tier-icon",
+        tierName: "PEARL ICON",
+        silColors: ["#92400e", "#271002", "#fef08a"],
+        bgMid: "#854d0e", bgDark: "#140b02",
+        led1: "rgba(254, 249, 195, 0.55)", led2: "rgba(125, 211, 252, 0.25)",
+        ledBorder: "#ffffff", beam: "rgba(254, 240, 138, 0.65)",
+        pilTop: "#ffffff", pilMid: "#fef08a", pilBot: "#d97706",
+        pilBorder: "#ffffff", pilOvrCol: "#78350f",
+        stairBright: "#fef9c3", stairStep: "#f59e0b", accent: "#fde047",
+        tunWall1: "#d97706", tunWall2: "#fef08a", tunNeon: "#ffffff"
+      },
+      special: {
+        tier: "tier-special",
+        tierName: "SPECIAL",
+        silColors: ["#4c1d95", "#090414", "#f472b6"],
+        bgMid: "#581c87", bgDark: "#0e0521",
+        led1: "rgba(244, 114, 182, 0.45)", led2: "rgba(56, 189, 248, 0.2)",
+        ledBorder: "#f472b6", beam: "rgba(236, 72, 153, 0.55)",
+        pilTop: "#fdf4ff", pilMid: "#e879f9", pilBot: "#6b21a8",
+        pilBorder: "#fdf4ff", pilOvrCol: "#ffffff",
+        stairBright: "#f9a8d4", stairStep: "#c026d3", accent: "#f472b6",
+        tunWall1: "#581c87", tunWall2: "#c026d3", tunNeon: "#38bdf8"
+      },
+      goldRare: {
+        tier: "tier-gold-rare",
+        tierName: "GOLD RARE",
+        silColors: ["#78350f", "#140b02", "#fde047"],
+        bgMid: "#713f12", bgDark: "#120a02",
+        led1: "rgba(250, 204, 21, 0.44)", led2: "rgba(180, 83, 9, 0.16)",
+        ledBorder: "#fde047", beam: "rgba(250, 204, 21, 0.48)",
+        pilTop: "#fef9c3", pilMid: "#facc15", pilBot: "#b45309",
+        pilBorder: "#fffbeb", pilOvrCol: "#451a03",
+        stairBright: "#fef08a", stairStep: "#d97706", accent: "#facc15",
+        tunWall1: "#92400e", tunWall2: "#f59e0b", tunNeon: "#fef08a"
+      },
+      gold: {
+        tier: "tier-gold",
+        tierName: "SAPPHIRE GOLD",
+        silColors: ["#1e3a8a", "#060d24", "#fde047"],
+        bgMid: "#1e3a8a", bgDark: "#060d21",
+        led1: "rgba(56, 189, 248, 0.36)", led2: "rgba(250, 204, 21, 0.16)",
+        ledBorder: "#60a5fa", beam: "rgba(96, 165, 250, 0.45)",
+        pilTop: "#dbeafe", pilMid: "#3b82f6", pilBot: "#1e3a8a",
+        pilBorder: "#eff6ff", pilOvrCol: "#ffffff",
+        stairBright: "#93c5fd", stairStep: "#2563eb", accent: "#60a5fa",
+        tunWall1: "#1e3a8a", tunWall2: "#2563eb", tunNeon: "#fde047"
+      },
+      silverRare: {
+        tier: "tier-silver-rare",
+        tierName: "PLATINUM",
+        silColors: ["#334155", "#090d16", "#7dd3fc"],
+        bgMid: "#1e293b", bgDark: "#070b14",
+        led1: "rgba(186, 230, 253, 0.38)", led2: "rgba(100, 116, 139, 0.18)",
+        ledBorder: "#bae6fd", beam: "rgba(125, 211, 252, 0.42)",
+        pilTop: "#f8fafc", pilMid: "#94a3b8", pilBot: "#334155",
+        pilBorder: "#ffffff", pilOvrCol: "#0f172a",
+        stairBright: "#e0f2fe", stairStep: "#64748b", accent: "#7dd3fc",
+        tunWall1: "#334155", tunWall2: "#475569", tunNeon: "#38bdf8"
+      },
+      fail: {
+        tier: "tier-fail",
+        tierName: "NOT ADMITTED",
+        silColors: ["#451a03", "#140a02", "#b45309"],
+        bgMid: "#451a03", bgDark: "#120902",
+        led1: "rgba(146, 64, 14, 0.42)", led2: "rgba(69, 26, 3, 0.25)",
+        ledBorder: "#92400e", beam: "rgba(180, 83, 9, 0.45)",
+        pilTop: "#a16207", pilMid: "#78350f", pilBot: "#451a03",
+        pilBorder: "#b45309", pilOvrCol: "#fef3c7",
+        stairBright: "#b45309", stairStep: "#78350f", accent: "#92400e",
+        tunWall1: "#451a03", tunWall2: "#78350f", tunNeon: "#b45309"
+      }
+    };
+
+    function buildWalkoutProfile(candidate) {
+      const posFull = candidate.position || "-";
+      const posShort = POSITION_SHORT_MAP[posFull] || "FW";
+
+      // 학년 규칙: 불합격자 전부 3학년, 박창준만 1학년, 나머지 2학년
+      if (candidate.status === "FAIL") {
+        const theme = THEMES.fail;
+        return {
+          id: candidate.examId,
+          club: "DDSHS",
+          name: candidate.name,
+          grade: "3학년",
+          posShort,
+          posFull,
+          ovr: 50,
+          jerseyNo: 0,
+          status: "FAIL",
+          isFirstRank: false,
+          statusLabel: "❌ 불합격",
+          bannerClass: "banner-fail",
+          pillarStatus: "불합격",
+          stats: { SHT: 50, PLY: 50, IQ: 50, PHY: 50, DEF: 50, ATH: 50 },
+          total: 300,
+          avg: "50.0",
+          pyroMode: "poop",
+          theme
+        };
+      }
+
+      const grade =
+        candidate.name === "박창준" || candidate.examId === "20270001"
+          ? "1학년"
+          : (candidate.grade || "2학년");
+
+      const s = candidate.scores;
+      let theme = THEMES.silverRare;
+      if (candidate.rank === 1) theme = THEMES.icon;
+      else if (candidate.rank === 2) theme = THEMES.special;
+      else if (candidate.rank <= 4) theme = THEMES.goldRare;
+      else if (candidate.rank <= 6) theme = THEMES.gold;
+
+      let statusLabel = "";
+      let bannerClass = "";
+      let pillarStatus = "";
+
+      if (candidate.status === "PASS") {
+        if (candidate.rank === 1) {
+          statusLabel = "🏆 수석 합격 (1위)";
+          bannerClass = "banner-pass-1";
+          pillarStatus = "수석 합격";
+        } else {
+          statusLabel = `✅ 최종 합격 (${candidate.rank}위)`;
+          bannerClass = "banner-pass";
+          pillarStatus = "최종 합격";
+        }
+      } else {
+        statusLabel = `🎫 예비 ${candidate.waitlistNo}번 (전체 ${candidate.rank}위)`;
+        bannerClass = "banner-reserve";
+        pillarStatus = "예비 합격";
+      }
+
+      return {
+        id: candidate.examId,
+        club: "DDSHS",
+        name: candidate.name,
+        grade,
+        posShort,
+        posFull,
+        ovr: candidate.ovr,
+        jerseyNo: candidate.rank,
+        status: candidate.status,
+        isFirstRank: candidate.rank === 1,
+        statusLabel,
+        bannerClass,
+        pillarStatus,
+        stats: {
+          SHT: s.shooting,
+          PLY: s.playmaking,
+          IQ: s.iq,
+          PHY: s.physical,
+          DEF: s.defense,
+          ATH: s.athleticism
+        },
+        total: candidate.total,
+        avg: candidate.avg,
+        pyroMode: "firework",
+        theme
+      };
+    }
+
+    // ==========================================
+    // 고성능 캔버스 불꽃놀이 + 오프스크린 스프라이트 똥 파티클 엔진
+    // ==========================================
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+    let cw = 0;
+    let ch = 0;
+    let pyroActive = false;
+    let pyroMode = "firework";
+    let pyroColor = "#fde047";
+    let sparks = [];
+    let rockets = [];
+    let confetti = [];
+    let lastFireworkTick = 0;
+    let fxRafId = null;
+
+    const MAX_SPARKS = 220;
+    const MAX_CONFETTI = 75;
+    const MAX_ROCKETS = 6;
+    const FIREWORK_PALETTE = ["#fde047", "#38bdf8", "#f472b6", "#34d399", "#fb923c", "#ffffff"];
+
+    function createEmojiSprite(emoji, px = 42) {
+      const off = document.createElement("canvas");
+      off.width = px;
+      off.height = px;
+      const octx = off.getContext("2d");
+      octx.font = `${Math.round(px * 0.72)}px Pretendard, Apple Color Emoji, Segoe UI Emoji, sans-serif`;
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.fillText(emoji, px / 2, px / 2 + 2);
+      return off;
+    }
+    const POOP_SPRITE = createEmojiSprite("💩", 44);
+    const WIND_SPRITE = createEmojiSprite("💨", 40);
+
+    function resizeCanvas() {
+      const stage = document.getElementById("walkoutStage");
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        cw = canvas.width = Math.round(rect.width);
+        ch = canvas.height = Math.round(rect.height);
+      }
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function ensureFXLoop() {
+      if (!fxRafId) {
+        fxRafId = requestAnimationFrame(loopFX);
+      }
+    }
+
+    function stopFXLoop() {
+      if (fxRafId) {
+        cancelAnimationFrame(fxRafId);
+        fxRafId = null;
+      }
+      if (cw > 0 && ch > 0) {
+        ctx.clearRect(0, 0, cw, ch);
+      }
+    }
+
+    function launchRocket(targetX, targetY, color) {
+      if (rockets.length >= MAX_ROCKETS) return;
+      rockets.push({
+        x: targetX + (Math.random() - 0.5) * 80,
+        y: ch - 10,
+        tx: targetX,
+        ty: targetY,
+        vx: (targetX - (targetX + (Math.random() - 0.5) * 40)) * 0.04,
+        vy: -(9.0 + Math.random() * 4.5),
+        color: color || FIREWORK_PALETTE[Math.floor(Math.random() * FIREWORK_PALETTE.length)],
+        isPoop: pyroMode === "poop"
+      });
+      ensureFXLoop();
+    }
+
+    function explodeFirework(x, y, color, isPoop) {
+      if (isPoop) {
+        const count = Math.min(22, MAX_SPARKS - sparks.length);
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.0 + Math.random() * 6.2;
+          sparks.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 18 + Math.random() * 14,
+            alpha: 1,
+            decay: 0.015 + Math.random() * 0.012,
+            g: 0.13,
+            sprite: Math.random() > 0.2 ? POOP_SPRITE : WIND_SPRITE
+          });
+        }
+        return;
+      }
+
+      const count = Math.min(44, MAX_SPARKS - sparks.length);
+      const isRing = Math.random() > 0.5;
+      for (let i = 0; i < count; i++) {
+        const angle = isRing ? (i / count) * Math.PI * 2 : Math.random() * Math.PI * 2;
+        const speed = isRing ? (4.2 + Math.random() * 1.4) : (1.5 + Math.random() * 6.8);
+        sparks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 2.0 + Math.random() * 2.5,
+          alpha: 1,
+          decay: 0.016 + Math.random() * 0.014,
+          color: Math.random() > 0.25 ? color : "#ffffff",
+          g: 0.09
+        });
+      }
+    }
+
+    function spawnBoom(color, count = 95) {
+      const cx = cw / 2;
+      const cy = ch / 2;
+
+      if (pyroMode === "poop") {
+        for (let i = 0; i < 45; i++) {
+          if (sparks.length >= MAX_SPARKS) break;
+          const a = Math.random() * Math.PI * 2;
+          const spd = 2.5 + Math.random() * 11;
+          sparks.push({
+            x: cx, y: cy,
+            vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            size: 22 + Math.random() * 16,
+            alpha: 1,
+            decay: 0.013 + Math.random() * 0.012,
+            g: 0.14,
+            sprite: Math.random() > 0.18 ? POOP_SPRITE : WIND_SPRITE
+          });
+        }
+
+        for (let i = 0; i < 38; i++) {
+          if (confetti.length >= MAX_CONFETTI) break;
+          confetti.push({
+            x: Math.random() * cw,
+            y: -15 - Math.random() * 110,
+            vx: (Math.random() - 0.5) * 2.6,
+            vy: 2.2 + Math.random() * 3.2,
+            w: 24 + Math.random() * 10,
+            h: 24,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.1,
+            sprite: POOP_SPRITE
+          });
+        }
+
+        launchRocket(cw * 0.2, ch * 0.25, "#78350f");
+        launchRocket(cw * 0.8, ch * 0.22, "#92400e");
+        ensureFXLoop();
+        return;
+      }
+
+      const limit = Math.min(count, MAX_SPARKS - sparks.length);
+      for (let i = 0; i < limit; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 3 + Math.random() * 13;
+        sparks.push({
+          x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+          size: 2.2 + Math.random() * 3.2, alpha: 1,
+          decay: 0.016 + Math.random() * 0.015,
+          color: Math.random() > 0.3 ? color : "#ffffff",
+          g: 0.13
+        });
+      }
+
+      for (let i = 0; i < 48; i++) {
+        if (confetti.length >= MAX_CONFETTI) break;
+        confetti.push({
+          x: Math.random() * cw,
+          y: -15 - Math.random() * 90,
+          vx: (Math.random() - 0.5) * 3.0,
+          vy: 2.0 + Math.random() * 3.0,
+          w: 7 + Math.random() * 5,
+          h: 4 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.16,
+          color: Math.random() > 0.3 ? FIREWORK_PALETTE[Math.floor(Math.random() * FIREWORK_PALETTE.length)] : color
+        });
+      }
+
+      launchRocket(cw * 0.18, ch * 0.24, color);
+      launchRocket(cw * 0.82, ch * 0.22, "#38bdf8");
+      ensureFXLoop();
+    }
+
+    function loopFX(now = 0) {
+      fxRafId = null;
+      if (cw <= 0 || ch <= 0) return;
+
+      ctx.clearRect(0, 0, cw, ch);
+
+      if (pyroActive) {
+        const spreadX = Math.min(cw * 0.27, 250);
+        const emitters = [cw / 2 - spreadX, cw / 2 + spreadX];
+        const emitY = ch - 52;
+
+        if (pyroMode === "poop") {
+          if (sparks.length < MAX_SPARKS && Math.random() > 0.65) {
+            emitters.forEach((ex) => {
+              sparks.push({
+                x: ex + (Math.random() - 0.5) * 14,
+                y: emitY,
+                vx: (Math.random() - 0.5) * 3.0,
+                vy: -(6.5 + Math.random() * 5.8),
+                size: 20 + Math.random() * 10,
+                alpha: 1,
+                decay: 0.018 + Math.random() * 0.012,
+                g: 0.18,
+                sprite: Math.random() > 0.18 ? POOP_SPRITE : WIND_SPRITE
+              });
+            });
+          }
+
+          if (now - lastFireworkTick > 950) {
+            lastFireworkTick = now;
+            const side = Math.random() > 0.5 ? (0.12 + Math.random() * 0.2) : (0.68 + Math.random() * 0.2);
+            launchRocket(cw * side, ch * (0.16 + Math.random() * 0.22), "#78350f");
+          }
+        } else {
+          if (sparks.length < MAX_SPARKS) {
+            emitters.forEach((ex) => {
+              for (let i = 0; i < 2; i++) {
+                sparks.push({
+                  x: ex + (Math.random() - 0.5) * 10, y: emitY,
+                  vx: (Math.random() - 0.5) * 2.2, vy: -(6.5 + Math.random() * 6.0),
+                  size: 1.8 + Math.random() * 2.2, alpha: 1,
+                  decay: 0.022 + Math.random() * 0.018,
+                  color: Math.random() > 0.35 ? "#ffffff" : pyroColor,
+                  g: 0.18
+                });
+              }
+            });
+          }
+
+          if (now - lastFireworkTick > 880) {
+            lastFireworkTick = now;
+            const side = Math.random() > 0.5 ? (0.12 + Math.random() * 0.2) : (0.68 + Math.random() * 0.2);
+            const col = Math.random() > 0.4 ? pyroColor : FIREWORK_PALETTE[Math.floor(Math.random() * FIREWORK_PALETTE.length)];
+            launchRocket(cw * side, ch * (0.16 + Math.random() * 0.22), col);
+          }
+        }
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.x += r.vx;
+        r.y += r.vy;
+        r.vy += 0.08;
+
+        if (r.isPoop) {
+          ctx.drawImage(POOP_SPRITE, r.x - 13, r.y - 13, 26, 26);
+        } else {
+          ctx.fillStyle = r.color;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (r.y <= r.ty || r.vy >= -1.2) {
+          explodeFirework(r.x, r.y, r.color, r.isPoop);
+          rockets.splice(i, 1);
+        }
+      }
+
+      ctx.globalCompositeOperation = pyroMode === "poop" ? "source-over" : "lighter";
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += s.g;
+        s.alpha -= s.decay;
+        if (s.alpha <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = s.alpha;
+        if (s.sprite) {
+          const half = s.size / 2;
+          ctx.drawImage(s.sprite, s.x - half, s.y - half, s.size, s.size);
+        } else {
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 0.92;
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx + Math.sin(c.y * 0.04) * 0.4;
+        c.y += c.vy;
+        c.rot += c.vRot;
+        if (c.y > ch + 30) {
+          confetti.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        if (c.sprite) {
+          ctx.drawImage(c.sprite, -c.w / 2, -c.h / 2, c.w, c.h);
+        } else {
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+
+      if (pyroActive || sparks.length > 0 || rockets.length > 0 || confetti.length > 0) {
+        fxRafId = requestAnimationFrame(loopFX);
+      }
+    }
+
+    // ==========================================
+    // 워크아웃 스테이지 제어 (전체화면 + DBTech 카드 대기 -> 클릭 시 시작)
+    // ==========================================
+    const walkoutOverlay = document.getElementById("walkoutOverlay");
+    const packWaitScene = document.getElementById("packWaitScene");
+    const tunnelScene = document.getElementById("tunnelScene");
+    const podiumScene = document.getElementById("podiumScene");
+    const skipBtn = document.getElementById("skipBtn");
+    const walkoutControls = document.getElementById("walkoutControls");
+
+    let walkoutTimers = [];
+    let currentWalkoutPlayer = null;
+    let packOpened = false;
+
+    function clearWalkoutTimers() {
+      walkoutTimers.forEach((t) => clearTimeout(t));
+      walkoutTimers = [];
+    }
+
+    function stopWalkoutFX() {
+      clearWalkoutTimers();
+      pyroActive = false;
+      rockets = [];
+      sparks = [];
+      confetti = [];
+      stopFXLoop();
+    }
+
+    function triggerFlash() {
+      const fl = document.getElementById("flashOverlay");
+      fl.classList.remove("boom");
+      void fl.offsetWidth;
+      fl.classList.add("boom");
+    }
+
+    function triggerShake() {
+      const st = document.getElementById("walkoutStage");
+      st.classList.remove("shake-hard");
+      void st.offsetWidth;
+      st.classList.add("shake-hard");
+    }
+
+    function applyTheme(p) {
+      const t = p.theme;
+      tunnelScene.style.setProperty("--tun-wall1", t.tunWall1);
+      tunnelScene.style.setProperty("--tun-wall2", t.tunWall2);
+      tunnelScene.style.setProperty("--tun-neon", t.tunNeon);
+
+      podiumScene.style.setProperty("--stage-bg-mid", t.bgMid);
+      podiumScene.style.setProperty("--stage-bg-dark", t.bgDark);
+      podiumScene.style.setProperty("--led-1", t.led1);
+      podiumScene.style.setProperty("--led-2", t.led2);
+      podiumScene.style.setProperty("--led-border", t.ledBorder);
+      podiumScene.style.setProperty("--beam-col", t.beam);
+      podiumScene.style.setProperty("--pil-top", t.pilTop);
+      podiumScene.style.setProperty("--pil-mid", t.pilMid);
+      podiumScene.style.setProperty("--pil-bot", t.pilBot);
+      podiumScene.style.setProperty("--pil-border", t.pilBorder);
+      podiumScene.style.setProperty("--pil-ovr-col", t.pilOvrCol);
+      podiumScene.style.setProperty("--stair-bright", t.stairBright);
+      podiumScene.style.setProperty("--stair-step1", t.stairStep);
+
+      pyroColor = t.accent;
+      pyroMode = p.pyroMode;
+    }
+
+    function openFullscreenWalkout(p) {
+      stopWalkoutFX();
+      currentWalkoutPlayer = p;
+      packOpened = false;
+      applyTheme(p);
+
+      walkoutOverlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+      resizeCanvas();
+
+      tunnelScene.style.display = "none";
+      podiumScene.style.display = "none";
+      skipBtn.style.display = "none";
+      walkoutControls.style.display = "none";
+      packWaitScene.style.display = "flex";
+    }
+
+    function closeFullscreenWalkout() {
+      stopWalkoutFX();
+      walkoutOverlay.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function handleOpenPackClick() {
+      if (packOpened || !currentWalkoutPlayer) return;
+      packOpened = true;
+
+      SoundFX.init();
+      SoundFX.playPackOpen();
+      triggerFlash();
+
+      packWaitScene.style.display = "none";
+      startWalkoutTunnel(currentWalkoutPlayer);
+    }
+
+    const dbtechPackBtn = document.getElementById("dbtechPackBtn");
+    dbtechPackBtn.addEventListener("click", handleOpenPackClick);
+    dbtechPackBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleOpenPackClick();
+      }
+    });
+
+    function startWalkoutTunnel(p) {
+      stopWalkoutFX();
+      resizeCanvas();
+
+      podiumScene.style.display = "none";
+      walkoutControls.style.display = "none";
+      skipBtn.style.display = "block";
+
+      tunnelScene.style.display = "flex";
+      const emerge = document.getElementById("tunnelEmerge");
+      SoundFX.playRiser();
+
+      // 0.0초: 대한민국 국기
+      emerge.innerHTML = `
+        <div class="emerge-anim" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <div style="width:124px;height:82px;">${KR_FLAG_ICON}</div>
+          <div style="font-size:1.3rem;font-weight:900;letter-spacing:4px;color:#e2e8f0;">REPUBLIC OF KOREA</div>
+        </div>
+      `;
+
+      // 1.4초: 학년 (불합격 3학년 / 박창준 1학년 / 나머지 2학년)
+      walkoutTimers.push(setTimeout(() => {
+        SoundFX.playHit(311.13);
+        emerge.innerHTML = `
+          <div class="emerge-anim" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div style="font-size:0.95rem;font-weight:800;letter-spacing:4px;color:${p.theme.accent};">GRADE</div>
+            <div style="font-size:3.6rem;font-weight:900;letter-spacing:2px;color:#fff;">${p.grade}</div>
+          </div>
+        `;
+      }, 1400));
+
+      // 2.8초: 포지션
+      walkoutTimers.push(setTimeout(() => {
+        SoundFX.playHit(369.99);
+        emerge.innerHTML = `
+          <div class="emerge-anim" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <div style="font-size:0.95rem;font-weight:800;letter-spacing:4px;color:${p.theme.accent};">POSITION</div>
+            <div style="font-size:4.2rem;font-weight:900;line-height:0.95;color:#fff;">${p.posShort}</div>
+            <div style="font-size:1.25rem;font-weight:800;color:rgba(255,255,255,0.9);">${p.posFull}</div>
+          </div>
+        `;
+      }, 2800));
+
+      // 4.2초: 소속(DDSHS) + 엠블럼
+      walkoutTimers.push(setTimeout(() => {
+        SoundFX.playHit(440.00);
+        emerge.innerHTML = `
+          <div class="emerge-anim" style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="width:98px;height:110px;">${makeCrestSVG("DBT", p.theme.accent, p.isFirstRank, p.status === "FAIL")}</div>
+            <div style="font-size:2.4rem;font-weight:900;letter-spacing:5px;color:#fff;">${p.club}</div>
+          </div>
+        `;
+      }, 4200));
+
+      // 5.6초: 등급 & OVR
+      walkoutTimers.push(setTimeout(() => {
+        SoundFX.playHit(523.25);
+        emerge.innerHTML = `
+          <div class="emerge-anim" style="display:flex;flex-direction:column;align-items:center;">
+            <div style="font-size:1rem;font-weight:800;letter-spacing:5px;color:${p.theme.accent};">${p.theme.tierName}</div>
+            <div style="font-size:5.8rem;font-weight:900;line-height:0.95;color:#fff;">${p.ovr}</div>
+          </div>
+        `;
+      }, 5600));
+
+      // 7.1초: 포디움 스테이지 오픈
+      walkoutTimers.push(setTimeout(() => {
+        showPodiumStage();
+      }, 7100));
+    }
+
+    function showPodiumStage() {
+      const p = currentWalkoutPlayer;
+      if (!p) return;
+
+      clearWalkoutTimers();
+      resizeCanvas();
+
+      packWaitScene.style.display = "none";
+      tunnelScene.style.display = "none";
+      skipBtn.style.display = "none";
+      podiumScene.style.display = "flex";
+      walkoutControls.style.display = "flex";
+
+      triggerFlash();
+      triggerShake();
+      SoundFX.playBoom();
+      SoundFX.playFanfare(p.ovr, p.status);
+      spawnBoom(p.theme.accent, 95);
+      pyroActive = true;
+      ensureFXLoop();
+
+      renderPodiumTrio(p);
+    }
+
+    function toggleCardFlip() {
+      const inner = document.getElementById("cardFlipInner");
+      if (inner) {
+        inner.classList.toggle("is-flipped");
+        SoundFX.playHit(inner.classList.contains("is-flipped") ? 520 : 390);
+      }
+    }
+
+    function renderPodiumTrio(p) {
+      const isIcon = p.isFirstRank;
+      const isFail = p.status === "FAIL";
+      const crest = makeCrestSVG(String(p.jerseyNo), isIcon ? "#fde047" : p.theme.accent, isIcon, isFail);
+
+      document.getElementById("statusTopBanner").innerHTML = `
+        <div class="status-top-banner ${p.bannerClass}">${p.statusLabel}</div>
+      `;
+
+      const pillarHTML = `
+        <div class="side-pillar">
+          <div class="pillar-ovr">${p.ovr}</div>
+          <div class="pillar-status-pill">${p.pillarStatus}</div>
+          <div class="pillar-crest">${crest}</div>
+          <div class="pillar-flag">${KR_FLAG_ICON}</div>
+        </div>
+      `;
+
+      const statPairs = [
+        ["슈팅 SHT", p.stats.SHT],
+        ["드리블 PLY", p.stats.PLY],
+        ["경기운영 IQ", p.stats.IQ],
+        ["피지컬 PHY", p.stats.PHY],
+        ["수비 DEF", p.stats.DEF],
+        ["운동능력 ATH", p.stats.ATH]
+      ];
+
+      const silhouetteSVG = makePlayerSilhouetteSVG(
+        p.id,
+        p.jerseyNo,
+        p.theme.silColors[0],
+        p.theme.silColors[1],
+        p.theme.silColors[2]
+      );
+
+      const cardHTML = `
+        <div class="card-3d-wrapper" id="card3dWrapper">
+          <div class="card-tilt-layer" id="cardTiltTarget">
+            <div class="card-flip-inner" id="cardFlipInner">
+
+              <!-- 카드 앞면 -->
+              <div class="card-face card-face-front">
+                <div class="fc-shield-card front-layout ${p.theme.tier}">
+                  <div class="card-aurora-shimmer"></div>
+                  <div class="holo-glare" id="holoGlare"></div>
+
+                  <div class="front-top-title">${p.theme.tierName}</div>
+
+                  <div class="front-hero">
+                    <div class="fc-left-col">
+                      <div class="fc-ovr">${p.ovr}</div>
+                      <div class="fc-pos">${p.posShort}</div>
+                      <div class="fc-mini-flag">${KR_FLAG_ICON}</div>
+                      <div class="fc-mini-crest">${crest}</div>
+                    </div>
+
+                    <div class="fc-portrait-col">
+                      ${isIcon ? '<div class="fc-crown">👑</div>' : ""}
+                      <div class="fc-silhouette-wrap">
+                        <div class="fc-silhouette-glow"></div>
+                        ${silhouetteSVG}
+                      </div>
+                      <div class="fc-grade-box">${p.grade}</div>
+                    </div>
+                  </div>
+
+                  <div class="fc-front-bottom">
+                    <div class="fc-name-row">
+                      <span class="fc-class-tag">${p.club}</span>
+                      <span class="fc-name-main">${p.name}</span>
+                    </div>
+                    <div class="fc-hex-num">${p.jerseyNo}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 카드 뒷면 -->
+              <div class="card-face card-face-back">
+                <div class="fc-shield-card back-layout ${p.theme.tier}">
+                  <div class="holo-glare"></div>
+
+                  <div class="back-header">
+                    <div class="back-status">2027학년도 ${p.club} 특기자 전형</div>
+                    <div class="back-title">${p.name} <small style="font-size:0.75rem;opacity:0.85;">(${p.grade})</small></div>
+                    <div class="back-meta">등번호 ${p.jerseyNo}번 · 수험번호 ${p.id} · ${p.posFull} (${p.posShort})</div>
+                  </div>
+
+                  <div class="back-summary-row">
+                    <span>OVR <strong>${p.ovr}</strong></span>
+                    <span>총점 <strong>${p.total}</strong></span>
+                    <span>평균 <strong>${p.avg}</strong></span>
+                  </div>
+
+                  <div class="back-stats-list">
+                    ${statPairs.map(([lbl, val]) => `
+                      <div class="back-stat-row">
+                        <div class="back-stat-label">
+                          <span>${lbl}</span>
+                          <strong class="${val >= 90 ? "max-val" : ""}">${val}</strong>
+                        </div>
+                        <div class="back-stat-bar">
+                          <div class="back-stat-fill" style="width:${Math.min(val, 100)}%;"></div>
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("podiumTrio").innerHTML = `${pillarHTML}${cardHTML}${pillarHTML}`;
+      document.getElementById("card3dWrapper").addEventListener("click", toggleCardFlip);
+      bindCardTilt();
+    }
+
+    function bindCardTilt() {
+      const wrapper = document.getElementById("card3dWrapper");
+      const target = document.getElementById("cardTiltTarget");
+      const glare = document.getElementById("holoGlare");
+      if (!wrapper || !target) return;
+
+      let tiltScheduled = false;
+      let lastEvt = null;
+
+      wrapper.addEventListener("mousemove", (e) => {
+        lastEvt = e;
+        if (tiltScheduled) return;
+        tiltScheduled = true;
+        requestAnimationFrame(() => {
+          tiltScheduled = false;
+          if (!lastEvt) return;
+          const rect = wrapper.getBoundingClientRect();
+          const x = lastEvt.clientX - rect.left;
+          const y = lastEvt.clientY - rect.top;
+          const rx = ((y / rect.height) - 0.5) * -18;
+          const ry = ((x / rect.width) - 0.5) * 18;
+          target.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(1.04)`;
+          if (glare) {
+            glare.style.setProperty("--mx", `${(x / rect.width) * 100}%`);
+            glare.style.setProperty("--my", `${(y / rect.height) * 100}%`);
+          }
+        });
+      });
+
+      wrapper.addEventListener("mouseleave", () => {
+        lastEvt = null;
+        target.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+      });
+    }
+
+    skipBtn.addEventListener("click", showPodiumStage);
+    document.getElementById("woFlipBtn").addEventListener("click", toggleCardFlip);
+    document.getElementById("woReplayBtn").addEventListener("click", () => {
+      if (currentWalkoutPlayer) {
+        openFullscreenWalkout(currentWalkoutPlayer);
+      }
+    });
+    document.getElementById("woOfficialBtn").addEventListener("click", () => {
+      SoundFX.click();
+      closeFullscreenWalkout();
+    });
+    document.getElementById("woTopCloseBtn").addEventListener("click", () => {
+      SoundFX.click();
+      closeFullscreenWalkout();
+    });
+    document.getElementById("reopenWalkoutBtn").addEventListener("click", () => {
+      SoundFX.click();
+      if (currentWalkoutPlayer) {
+        openFullscreenWalkout(currentWalkoutPlayer);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && walkoutOverlay.classList.contains("open")) {
+        closeFullscreenWalkout();
+      }
+    });
+
+    // ==========================================
+    // 10. 합격자 조회 이벤트 처리
+    // ==========================================
+    const snuLookupView = document.getElementById("snu-lookup-view");
+    const snuResultView = document.getElementById("snu-result-view");
+    const snuLookupForm = document.getElementById("snu-lookup-form");
+    const snuLookupBtn = document.getElementById("snu-lookup-btn");
+    const snuLookupError = document.getElementById("snu-lookup-error");
+
+    function formatBirthDate(sixDigits) {
+      const s = String(sixDigits || "").padStart(6, "0");
+      const yy = s.slice(0, 2);
+      const mm = s.slice(2, 4);
+      const dd = s.slice(4, 6);
+      const yearPrefix = parseInt(yy, 10) <= 30 ? "20" : "19";
+      return `${yearPrefix}${yy}.${mm}.${dd}`;
+    }
+
+    function showSnuError(msg) {
+      snuLookupError.textContent = msg;
+      snuLookupError.style.display = "block";
+      SoundFX.error();
+    }
+
+    snuLookupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      snuLookupError.style.display = "none";
+
+      const name = document.getElementById("snu-inp-name").value.trim();
+      const birthDate = snuBirthInput.value.trim();
+      const examId = snuExamIdInput.value.trim();
+
+      if (!/^\d{6}$/.test(birthDate)) {
+        showSnuError("생년월일은 숫자 6자리로 정확히 입력해 주세요. (예: 090907)");
+        snuBirthInput.focus();
+        return;
+      }
+
+      if (!/^\d{8}$/.test(examId)) {
+        showSnuError("수험번호는 숫자 8자리로 정확히 입력해 주세요. (예: 20270001)");
+        snuExamIdInput.focus();
+        return;
+      }
+
+      snuLookupBtn.disabled = true;
+      snuLookupBtn.textContent = "조회 중...";
+      SoundFX.click();
+
+      try {
+        const serverApplicant = await FirebaseService.findServerApplicant({
+          name,
+          birthDate,
+          examId
+        });
+
+        if (!serverApplicant) {
+          showSnuError("입력하신 성명, 생년월일, 수험번호와 일치하는 지원 내역이 서버에 없습니다.");
+          return;
+        }
+
+        const evalCandidate = EVALUATED_CANDIDATES.find(
+          (c) => c.examId === examId && c.name === name && c.birthDate === birthDate
+        );
+
+        const candidateData = evalCandidate
+          ? evalCandidate
+          : {
+              examId: serverApplicant.examId,
+              name: serverApplicant.name,
+              birthDate: serverApplicant.birthDate,
+              admissionType: serverApplicant.admissionType || "특기자 전형",
+              position: serverApplicant.position || "-",
+              status: "FAIL",
+              waitlistNo: null,
+              scores: { shooting: 50, physical: 50, playmaking: 50, defense: 50, iq: 50, athleticism: 50 },
+              total: 300,
+              avg: "50.0"
+            };
+
+        populateSnuResultTable(candidateData);
+        const walkoutProfile = buildWalkoutProfile(candidateData);
+
+        snuLookupView.style.display = "none";
+        snuResultView.style.display = "block";
+        openFullscreenWalkout(walkoutProfile);
+      } catch (err) {
+        console.error(err);
+        showSnuError(err.message || "조회 중 오류가 발생했습니다.");
+      } finally {
+        snuLookupBtn.disabled = false;
+        snuLookupBtn.textContent = "합격 여부 조회(Confirm)";
+      }
+    });
+
+    function populateSnuResultTable(c) {
+      const statusKoEl = document.getElementById("snu-res-status-ko");
+      const statusEnEl = document.getElementById("snu-res-status-en");
+      const guideEl = document.getElementById("snu-res-guide");
+      const printBtn = document.getElementById("snu-print-btn");
+      const printTitle = document.getElementById("snu-print-title");
+      const scoreSection = document.getElementById("snu-score-section");
+
+      statusKoEl.className = "";
+      guideEl.textContent = "";
+
+      if (c.status === "PASS") {
+        statusKoEl.textContent = "합격 (최초합)";
+        statusKoEl.classList.add("snu-status-pass");
+        statusEnEl.textContent = "Admitted";
+        statusEnEl.style.color = "#0b2c68";
+        printTitle.textContent = "합 격 통 지 서";
+        printBtn.textContent = "합격증 출력(Print)";
+        guideEl.textContent =
+          `[최초 합격 안내] ${c.name}님은 2027학년도 DBTech 특기자 전형에 최초 합격(총점 상위 4명)하셨습니다. 입학 등록 및 오리엔테이션 안내는 접수 시 입력하신 연락처로 별도 안내됩니다.`;
+      } else if (c.status === "WAITLIST") {
+        statusKoEl.textContent = `예비합격 (예비 ${c.waitlistNo}번)`;
+        statusKoEl.classList.add("snu-status-waitlist");
+        statusEnEl.textContent = `Waitlisted (No. ${c.waitlistNo})`;
+        statusEnEl.style.color = "#b45309";
+        printTitle.textContent = "예비합격 통지서";
+        printBtn.textContent = "결과서 출력(Print)";
+        guideEl.textContent =
+          `[충원(예비) 합격 안내] ${c.name}님은 예비 순번 제 ${c.waitlistNo}번입니다. 최초 합격자 중 등록 포기 인원이 발생할 경우 예비 순번(1번~4번)에 따라 순차적으로 개별 연락드립니다.`;
+      } else {
+        statusKoEl.textContent = "불합격";
+        statusKoEl.classList.add("snu-status-fail");
+        statusEnEl.textContent = "Not Admitted";
+        statusEnEl.style.color = "#64748b";
+        printTitle.textContent = "결과 통지서";
+        printBtn.textContent = "결과서 출력(Print)";
+        guideEl.textContent =
+          `[결과 안내] ${c.name}님은 아쉽게도 이번 2027학년도 DBTech 특기자 전형 선발 인원(최초합 4명 · 예비 4명)에 포함되지 못했습니다. 지원해 주셔서 감사합니다.`;
+      }
+
+      document.getElementById("snu-res-exam-id").textContent = c.examId;
+      document.getElementById("snu-res-birth").textContent = formatBirthDate(c.birthDate);
+      document.getElementById("snu-res-name").textContent = c.name;
+      document.getElementById("snu-res-type").textContent = c.admissionType;
+      document.getElementById("snu-res-position-ko").textContent = `특기자 전형 ${c.position}`;
+      document.getElementById("snu-res-position-en").textContent = POSITION_EN_MAP[c.position] || c.position;
+      document.getElementById("snu-res-student-id").textContent = c.examId;
+
+      document.getElementById("snu-res-total-summary").textContent = `${c.total}점 / 600점 (평균 ${c.avg}점)`;
+      document.getElementById("snu-sc-shooting").textContent = c.scores.shooting;
+      document.getElementById("snu-sc-physical").textContent = c.scores.physical;
+      document.getElementById("snu-sc-playmaking").textContent = c.scores.playmaking;
+      document.getElementById("snu-sc-defense").textContent = c.scores.defense;
+      document.getElementById("snu-sc-iq").textContent = c.scores.iq;
+      document.getElementById("snu-sc-athleticism").textContent = c.scores.athleticism;
+      document.getElementById("snu-sc-total").textContent = `${c.total}점`;
+      document.getElementById("snu-sc-avg").textContent = `${c.avg}점`;
+      scoreSection.style.display = "block";
+    }
+
+    function resetSnuLookup() {
+      SoundFX.click();
+      closeFullscreenWalkout();
+      currentWalkoutPlayer = null;
+      snuLookupForm.reset();
+      snuLookupError.style.display = "none";
+      snuResultView.style.display = "none";
+      snuLookupView.style.display = "block";
+    }
+
+    document.getElementById("snu-logout-btn").addEventListener("click", resetSnuLookup);
+    document.getElementById("snu-home-btn").addEventListener("click", resetSnuLookup);
+    document.getElementById("snu-print-btn").addEventListener("click", () => {
+      document.body.classList.add("printing-result");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-result"), 500);
+    });
+  </script>
+</body>
+</html>
